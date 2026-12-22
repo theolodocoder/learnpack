@@ -12,13 +12,18 @@ const test = require("node:test");
 const { setTimeout: delay } = require("node:timers/promises");
 const { chromium } = require("playwright-core");
 
-const ROOT = path.resolve(__dirname, "..");
+const { provider, checkStreaming, checkDiagram } = require("./tutor-fixture.cjs");
 const CID = "navigation-demo";
 const TOKEN = "navigation-test-token";
 const SERVER = [
   "from pathlib import Path",
   "import sys",
   "from server import serve",
+  "from unittest.mock import patch",
+  "import os",
+  "os.environ['LEARNPACK_TUTOR_PROVIDER'] = 'openai'",
+  "os.environ['OPENAI_API_KEY'] = 'test-key'",
+  ...provider,
   "root = Path(sys.argv[1])",
   "httpd, _ = serve(0, root / 'courses', root / 'data', 'navigation-test-token')",
   "print(f'http://127.0.0.1:{httpd.server_address[1]}', flush=True)",
@@ -71,7 +76,7 @@ async function navigationPage(t, { web = false, keyboard = false } = {}) {
     done: [], last: "", checklist: { retained: true }, links: {}, passed: ["prior-exercise"],
   };
   await fs.writeFile(path.join(data, "state.json"), JSON.stringify(initialState));
-  server = spawn(process.env.PYTHON || "python3", ["-u", "-c", web ? WEB_SERVER : SERVER, temporary], { cwd: ROOT });
+  server = spawn(process.env.PYTHON || "python3", ["-u", "-c", web ? WEB_SERVER : SERVER, temporary], { cwd: path.resolve(__dirname, "..") });
   let stderr = "";
   server.stderr.on("data", (chunk) => { stderr += chunk; });
   const lines = readline.createInterface({ input: server.stdout });
@@ -120,7 +125,7 @@ async function navigationPage(t, { web = false, keyboard = false } = {}) {
     return state();
   };
   const tick = (id) => page.locator('a.side-link[href="#/' + CID + "/l/" + id + '"] .tick');
-  return { page, base, lesson, state, savedAfter, tick, errors };
+  return { page, base, lesson, state, savedAfter, tick, errors, resume: () => server.stdin.write("\n") };
 }
 
 test("Next completes the lesson and preserves navigation and manual completion", { timeout: 60_000 }, async (t) => {
@@ -174,6 +179,7 @@ for (const web of [false, true]) {
     const press = async (key) => { await page.locator("#main").focus(); await page.keyboard.press(key); };
     await page.goto(lesson("first"));
     await heading("First");
+    assert.equal(await page.locator(".tutor").count(), web ? 0 : 1);
     await press("[");
     assert.equal(page.url(), lesson("first"), "There is no previous lesson at the start.");
     let saved = await savedAfter(() => press("]"), "second");
@@ -243,3 +249,52 @@ for (const web of [false, true]) {
     assert.deepEqual(errors, []);
   });
 }
+
+test("Tutor chat follows the lesson across navigation and reload", { timeout: 60_000 }, async (t) => {
+  const { page, lesson, errors, resume } = await navigationPage(t);
+  const openChat = async () => {
+    await page.getByLabel("Ask the AI tutor", { exact: true }).click();
+    await page.locator(".tutor form:not([aria-busy]) button:enabled").waitFor();
+  };
+  await page.goto(lesson("first"));
+  const launcher = page.getByLabel("Ask the AI tutor", { exact: true });
+  await launcher.waitFor();
+  const before = await launcher.boundingBox();
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  assert.deepEqual(await launcher.boundingBox(), before);
+  await openChat();
+  const input = page.getByLabel("Question for the tutor");
+  const suggestion = page.getByRole("button", { name: "Walk me through an example" });
+  await suggestion.click();
+  assert.equal(await input.inputValue(), "Walk me through an example");
+  await input.fill("Why use []?");
+  await input.press("Escape");
+  await openChat();
+  assert.equal(await input.inputValue(), "Why use []?");
+  await checkStreaming(page, input, resume);
+  const reply = page.getByRole("log").getByText("Try <b>one example</b>.");
+  await reply.waitFor();
+  const time = page.locator(".tutor .answer time");
+  const sent = await time.getAttribute("datetime");
+  assert.ok(Number.isFinite(Date.parse(sent)));
+  assert.ok(await time.textContent());
+  const answer = page.locator(".tutor .answer .prose");
+  assert.equal(await answer.locator("strong").textContent(), "Steps");
+  assert.equal(await answer.locator("li code").textContent(), "next()");
+  assert.equal(await answer.locator("pre code.language-python").textContent(), "print(1)\n");
+  assert.equal(await answer.locator("b").count(), 0);
+  assert.ok((await page.locator(".tutor").boundingBox()).height > page.viewportSize().height - 130);
+  await checkDiagram(page);
+  await page.getByLabel("Minimize AI tutor").click();
+  await page.locator("#next-lesson").click();
+  await page.getByRole("heading", { name: "Second lesson", exact: true }).waitFor();
+  await openChat();
+  assert.equal(await page.getByRole("log").textContent(), "");
+  await page.goto(lesson("first"));
+  await page.reload();
+  await openChat();
+  await reply.waitFor();
+  assert.equal(await time.getAttribute("datetime"), sent);
+  assert.match(await page.getByRole("log").textContent(), /Why use/);
+  assert.deepEqual(errors, []);
+});
