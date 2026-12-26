@@ -28,10 +28,10 @@ const store = {
 const STATIC = window.LEARN_TOKEN === "__" + "TOKEN__";
 
 // Calls the course API: the local server over fetch, or LocalBackend in the web version.
-async function api(path, { method = "GET", body, text = false } = {}) {
+async function api(path, { method = "GET", body, text = false, keepalive = false } = {}) {
   if (STATIC) return window.LocalBackend.api(path, { method, body });
   const res = await fetch("api" + path, {
-    method,
+    method, keepalive,
     headers: { "X-Learn-Token": window.LEARN_TOKEN, ...(body !== undefined && !text ? { "Content-Type": "application/json" } : {}) },
     body: body === undefined ? undefined : text ? body : JSON.stringify(body),
   });
@@ -54,7 +54,7 @@ function debounce(fn, ms) {
   let timer, pending;
   const debounced = (...args) => {
     clearTimeout(timer);
-    pending = () => debounced.flush(...args);
+    pending = (...extra) => debounced.flush(...args, ...extra);
     timer = setTimeout(pending, ms);
   };
   debounced.flush = (...args) => {
@@ -62,7 +62,7 @@ function debounce(fn, ms) {
     pending = undefined;
     return fn(...args);
   };
-  debounced.flushPending = () => pending?.();
+  debounced.flushPending = (...extra) => pending?.(...extra);
   return debounced;
 }
 
@@ -74,15 +74,24 @@ const isDone = (id) => S.state.done.includes(id);
 
 // Keep writes in order so a slower, earlier save cannot overwrite a later one.
 let stateSaved = Promise.resolve();
-const writeState = debounce((cid, state) => {
+const writeState = debounce((cid, state, keepalive = false) => {
   stateSaved = stateSaved
-    .then(() => api(`/courses/${cid}/state`, { method: "PUT", body: state }))
+    .then(() => api(`/courses/${cid}/state`, { method: "PUT", body: state, keepalive }))
     .catch(() => toastError("Progress didn't save. Is the server still running?"));
 }, 300);
 
 function saveState() {
   writeState(S.cid, S.state);
 }
+
+// A reload can discard the debounce timer. Let the final PUT outlive the page.
+function flushProgress() {
+  writeState.flushPending(true);
+}
+window.addEventListener("pagehide", flushProgress);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) flushProgress();
+});
 
 function toastError(msg) {
   let box = $("#toast");
