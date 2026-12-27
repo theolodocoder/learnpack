@@ -1,0 +1,264 @@
+{
+  "id": "sd-traffic",
+  "title": "Serve more traffic",
+  "summary": "Run several app servers, add a cache you can live without, and read from replicas without confusing users. Project: a read plan for launch day.",
+  "status": "ready",
+  "lessons": [
+    {
+      "id": "sd-stateless-servers",
+      "title": "Add app servers without breaking logins or the database",
+      "duration": "40 min",
+      "videos": [
+        {
+          "youtube": "20tpk8A_xa0",
+          "title": "Stateful vs Stateless Architectures Explained (Hayk Simonyan)",
+          "clips": [
+            {
+              "title": "Why state on the server causes trouble",
+              "start": 0,
+              "end": 248,
+              "then": "sd-q-random-logout"
+            }
+          ]
+        }
+      ],
+      "body": {
+        "file": "lessons/sd-traffic/sd-stateless-servers.md"
+      },
+      "resources": [
+        {
+          "title": "The Twelve-Factor App: processes",
+          "url": "https://12factor.net/processes"
+        },
+        {
+          "title": "Implementing health checks (AWS)",
+          "url": "https://builder.aws.com/content/3Ev53O39izHCtWLzp4XU6t8PC1O/implementing-health-checks"
+        }
+      ],
+      "practice": [
+        {
+          "id": "sd-x-pool-plan",
+          "type": "code",
+          "title": "Will the connection pools fit?",
+          "prompt": {
+            "file": "practice/sd-x-pool-plan/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sd-x-pool-plan/starter.py"
+          },
+          "tests": {
+            "file": "practice/sd-x-pool-plan/tests.py"
+          },
+          "solution": {
+            "file": "practice/sd-x-pool-plan/solution.py"
+          }
+        },
+        {
+          "id": "sd-x-balancer",
+          "type": "code",
+          "title": "Send traffic to healthy servers",
+          "prompt": {
+            "file": "practice/sd-x-balancer/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sd-x-balancer/starter.py"
+          },
+          "tests": {
+            "file": "practice/sd-x-balancer/tests.py"
+          },
+          "solution": {
+            "file": "practice/sd-x-balancer/solution.py"
+          }
+        },
+        {
+          "id": "sd-q-random-logout",
+          "type": "quiz",
+          "question": "After a second app server is added, users are logged out at random. What is the most likely cause?",
+          "options": [
+            "The load balancer sends more requests to the first server",
+            "Login sessions are kept in the memory of each server",
+            "The second server has a slower connection to the database",
+            "The session cookie is too large for the load balancer"
+          ],
+          "answer": 1,
+          "explanation": "Each server knows only the logins it handled, so a request that lands on the other one looks logged out. Keep sessions in a shared store or a signed cookie. Uneven traffic would make one server slower, but it would not forget anyone."
+        },
+        {
+          "id": "sd-q-connections-refused",
+          "type": "quiz",
+          "question": "You go from 4 to 8 app servers, each with a pool of 20. Postgres allows 100 connections and now refuses new ones. What do you do first?",
+          "options": [
+            "Raise max_connections to 1,000 so that it never fills up again",
+            "Add a read replica to take half of the connections away",
+            "Add four more app servers to spread the work more thinly",
+            "Shrink the pools to fit, or add a shared pooler"
+          ],
+          "answer": 3,
+          "explanation": "8 × 20 is 160 connections for 100 places. Smaller pools fix it today, and PgBouncer lets many app connections share a few. Raising the limit is tempting, but each connection uses memory and hundreds of busy ones slow the database down."
+        }
+      ]
+    },
+    {
+      "id": "sd-caching",
+      "title": "Add a cache, and survive losing it",
+      "duration": "45 min",
+      "body": {
+        "file": "lessons/sd-traffic/sd-caching.md"
+      },
+      "resources": [
+        {
+          "title": "Caching challenges and strategies (AWS)",
+          "url": "https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies"
+        },
+        {
+          "title": "Redis: cache-aside",
+          "url": "https://redis.io/docs/latest/develop/use-cases/cache-aside/"
+        }
+      ],
+      "practice": [
+        {
+          "id": "sd-x-cache-aside",
+          "type": "code",
+          "title": "Build a cache with an expiry",
+          "prompt": {
+            "file": "practice/sd-x-cache-aside/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sd-x-cache-aside/starter.py"
+          },
+          "tests": {
+            "file": "practice/sd-x-cache-aside/tests.py"
+          },
+          "solution": {
+            "file": "practice/sd-x-cache-aside/solution.py"
+          }
+        },
+        {
+          "id": "sd-x-coalesce",
+          "type": "code",
+          "title": "One database read for many waiting requests",
+          "prompt": {
+            "file": "practice/sd-x-coalesce/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sd-x-coalesce/starter.py"
+          },
+          "tests": {
+            "file": "practice/sd-x-coalesce/tests.py"
+          },
+          "solution": {
+            "file": "practice/sd-x-coalesce/solution.py"
+          }
+        },
+        {
+          "id": "sd-q-what-to-cache",
+          "type": "quiz",
+          "question": "Which plan for Seatly's event page and its checkout is right?",
+          "options": [
+            "Cache the event page, but not the seat at checkout",
+            "Cache both with a short TTL, so that they stay nearly correct",
+            "Cache the seat at checkout, since that is the busiest moment",
+            "Cache neither, since both of them show information that changes"
+          ],
+          "answer": 0,
+          "explanation": "An event description may be a minute old without harm. A checkout that trusts an old value sells a seat that is gone. A short TTL on both is tempting, but 'nearly correct' is not enough when you take money."
+        },
+        {
+          "id": "sd-q-cache-dies",
+          "type": "quiz",
+          "question": "Your cache answers 95% of reads. It crashes at peak time. What should the app do?",
+          "options": [
+            "Send every read to the database, since that is where the real data is stored",
+            "Retry the cache until it answers, so that the database stays protected",
+            "Let a limited number of reads reach the database, and refuse the rest",
+            "Restart all the app servers, so that they open new connections to the cache"
+          ],
+          "answer": 2,
+          "explanation": "The database normally sees 5% of the reads, so sending it everything is 20 times its usual load, and it goes down too. With a limit, some users get pages and the database survives. Waiting on retries ties up every server while nothing is answered."
+        }
+      ]
+    },
+    {
+      "id": "sd-read-replicas",
+      "title": "Read from replicas without showing stale data",
+      "duration": "40 min",
+      "body": {
+        "file": "lessons/sd-traffic/sd-read-replicas.md"
+      },
+      "resources": [
+        {
+          "title": "Scaling PostgreSQL at OpenAI",
+          "url": "https://openai.com/index/scaling-postgresql/"
+        },
+        {
+          "title": "PostgreSQL: standby servers",
+          "url": "https://www.postgresql.org/docs/current/warm-standby.html"
+        }
+      ],
+      "practice": [
+        {
+          "id": "sd-x-replica-router",
+          "type": "code",
+          "title": "Choose the primary or a replica",
+          "prompt": {
+            "file": "practice/sd-x-replica-router/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sd-x-replica-router/starter.py"
+          },
+          "tests": {
+            "file": "practice/sd-x-replica-router/tests.py"
+          },
+          "solution": {
+            "file": "practice/sd-x-replica-router/solution.py"
+          }
+        },
+        {
+          "id": "sd-q-old-name",
+          "type": "quiz",
+          "question": "An organiser renames an event, the save succeeds, and the next page shows the old name. A minute later it is right. What happened?",
+          "options": [
+            "The save was rolled back and then repeated by the database",
+            "Two organisers saved at once, and the older save won for a while",
+            "The page came from a replica without the change yet",
+            "The primary had not finished writing the change to its disk"
+          ],
+          "answer": 2,
+          "explanation": "Copying to replicas is asynchronous by default, so a read just after a write can miss it. Send this organiser's reads to the primary until a replica has caught up. A lost save would not have repaired itself a minute later."
+        },
+        {
+          "id": "sd-q-write-capacity",
+          "type": "quiz",
+          "question": "The primary is at its limit for writes. Someone suggests adding two more replicas. Will that help?",
+          "options": [
+            "Yes, because the writes are shared out between all the servers",
+            "No, because every replica applies all the writes too",
+            "Yes, because the replicas confirm the writes for the primary",
+            "No, because Postgres allows only one replica for each primary"
+          ],
+          "answer": 1,
+          "explanation": "All writes still go through the primary, so replicas add read capacity only. Look for writes to remove: unused indexes, inserts that could be batched, or tables that could move to another database. If the primary were busy with reads, replicas would help."
+        }
+      ]
+    }
+  ],
+  "project": {
+    "id": "sd-project-read-plan",
+    "title": "A read plan for launch day",
+    "brief": {
+      "file": "projects/sd-traffic.md"
+    },
+    "checklist": [
+      "Busy connections worked out for every screen, and compared with what the app can open",
+      "A decision per screen (index, cache, replica or primary) with a one-sentence reason",
+      "Missing indexes fixed before any cache is added for those screens",
+      "Allowed staleness in seconds for every screen",
+      "Key, TTL, what deletes it and stampede protection for each cached item",
+      "The sum repeated after the changes, with assumptions stated",
+      "A plan for a dead cache, with numbers that fit the database",
+      "Seat check during booking always uses the primary",
+      "Which users read their own writes from the primary, and for how long"
+    ],
+    "links": true
+  }
+}

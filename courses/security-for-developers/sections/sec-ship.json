@@ -1,0 +1,363 @@
+{
+  "id": "sec-ship",
+  "title": "Ship it safely",
+  "summary": "Secrets, dependencies, patches and settings: what to get right between your editor and production.",
+  "status": "ready",
+  "lessons": [
+    {
+      "id": "sec-secrets",
+      "title": "Keep secrets out of code",
+      "duration": "40 min",
+      "videos": [],
+      "body": {
+        "file": "lessons/sec-ship/sec-secrets.md"
+      },
+      "resources": [
+        {
+          "title": "GitHub: Removing sensitive data",
+          "url": "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository"
+        },
+        {
+          "title": "OWASP: Secrets Management",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+        },
+        {
+          "title": "gitleaks",
+          "url": "https://github.com/gitleaks/gitleaks"
+        }
+      ],
+      "practice": [
+        {
+          "id": "sec-x-find-secrets",
+          "type": "code",
+          "title": "Write a small secret scanner",
+          "prompt": {
+            "file": "practice/sec-x-find-secrets/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sec-x-find-secrets/starter.py"
+          },
+          "tests": {
+            "file": "practice/sec-x-find-secrets/tests.py"
+          },
+          "solution": {
+            "file": "practice/sec-x-find-secrets/solution.py"
+          }
+        },
+        {
+          "id": "sec-x-load-config",
+          "type": "code",
+          "title": "Load settings, or stop",
+          "prompt": {
+            "file": "practice/sec-x-load-config/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sec-x-load-config/starter.py"
+          },
+          "tests": {
+            "file": "practice/sec-x-load-config/tests.py"
+          },
+          "solution": {
+            "file": "practice/sec-x-load-config/solution.py"
+          }
+        },
+        {
+          "id": "sec-q-pushed-key",
+          "type": "quiz",
+          "question": "Two minutes ago you pushed a commit with a live payment key to a public repo. What do you do first?",
+          "options": [
+            "Delete the line and push a new commit",
+            "Rewrite the Git history, then force-push",
+            "Make the repository private straight away",
+            "Revoke the key at the payment provider"
+          ],
+          "answer": 3,
+          "explanation": "Programs watch public commits, so assume the key has been copied. Only revoking makes that copy useless. The other three change what people see from now on, while the key keeps working for whoever already has it."
+        },
+        {
+          "id": "sec-q-private-repo",
+          "type": "quiz",
+          "question": "The database password is in the code. A teammate says it's fine, because the repo is private. What's the best reply?",
+          "options": [
+            "Everyone and every tool with repo access now has the password",
+            "It's fine, as long as only current employees are members of the repo",
+            "It's fine, because Git encrypts private repositories",
+            "It's a risk only if the repo becomes public one day"
+          ],
+          "answer": 0,
+          "explanation": "Each member's laptop, CI job, connected app and backup holds a copy, and people who leave keep theirs. Going public one day is a real risk too, but the exposure is there already. Move it to the environment and rotate it."
+        }
+      ]
+    },
+    {
+      "id": "sec-dependencies",
+      "title": "Dependencies you can trust",
+      "duration": "40 min",
+      "videos": [
+        {
+          "youtube": "QVqIx-Y8s-s",
+          "title": "The largest supply-chain attack ever… (Fireship)",
+          "clips": [
+            {
+              "title": "How the npm attack worked",
+              "start": 0,
+              "end": 200,
+              "then": "sec-q-fast-update"
+            }
+          ]
+        }
+      ],
+      "body": {
+        "file": "lessons/sec-ship/sec-dependencies.md"
+      },
+      "resources": [
+        {
+          "title": "CISA: npm supply chain compromise",
+          "url": "https://www.cisa.gov/news-events/alerts/2025/09/23/widespread-supply-chain-compromise-impacting-npm-ecosystem"
+        },
+        {
+          "title": "pip: Secure installs",
+          "url": "https://pip.pypa.io/en/stable/topics/secure-installs/"
+        },
+        {
+          "title": "pip-audit",
+          "url": "https://pypi.org/project/pip-audit/"
+        }
+      ],
+      "practice": [
+        {
+          "id": "sec-x-audit-packages",
+          "type": "code",
+          "title": "Audit a requirements file",
+          "prompt": {
+            "file": "practice/sec-x-audit-packages/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sec-x-audit-packages/starter.py"
+          },
+          "tests": {
+            "file": "practice/sec-x-audit-packages/tests.py"
+          },
+          "solution": {
+            "file": "practice/sec-x-audit-packages/solution.py"
+          }
+        },
+        {
+          "id": "sec-q-unknown-package",
+          "type": "quiz",
+          "question": "An AI assistant tells you to install `fastjson-schema-tools`. You've never heard of it. What's the best next step?",
+          "options": [
+            "Install it in a virtual environment, where it can't do harm",
+            "Look up its project page, age and maintainer before installing",
+            "Install it if pip finds it, since that proves it's real",
+            "Install it, then run `pip-audit` to find out if it's malicious"
+          ],
+          "answer": 1,
+          "explanation": "Assistants invent names, and attackers register them, so the name existing proves nothing. A virtual environment separates versions, but the code still runs as you, with your files and tokens. `pip-audit` knows reported flaws, and a new malicious package has no report yet."
+        },
+        {
+          "id": "sec-q-fast-update",
+          "type": "quiz",
+          "question": "A bot merges every new package version within minutes of its release. What's the main risk?",
+          "options": [
+            "You get versions that haven't been compiled for your system yet",
+            "You use up the registry's download limit for the day",
+            "You get a poisoned release before anyone has noticed it",
+            "You lose the lockfile each time a version changes"
+          ],
+          "answer": 2,
+          "explanation": "Poisoned releases are usually found by the people who install them first. Waiting a few days lets others find the problem. The exception is an urgent fix for a flaw that's being attacked: read the notes and take that one early."
+        }
+      ]
+    },
+    {
+      "id": "sec-patching",
+      "title": "Patch what matters first",
+      "duration": "40 min",
+      "videos": [],
+      "body": {
+        "file": "lessons/sec-ship/sec-patching.md"
+      },
+      "resources": [
+        {
+          "title": "CISA: Known Exploited Vulnerabilities",
+          "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+        },
+        {
+          "title": "CISA: BOD 26-04",
+          "url": "https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk"
+        }
+      ],
+      "practice": [
+        {
+          "id": "sec-x-patch-deadline",
+          "type": "code",
+          "title": "From four answers to a deadline",
+          "prompt": {
+            "file": "practice/sec-x-patch-deadline/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sec-x-patch-deadline/starter.py"
+          },
+          "tests": {
+            "file": "practice/sec-x-patch-deadline/tests.py"
+          },
+          "solution": {
+            "file": "practice/sec-x-patch-deadline/solution.py"
+          }
+        },
+        {
+          "id": "sec-x-patch-queue",
+          "type": "code",
+          "title": "Put the patches in order",
+          "prompt": {
+            "file": "practice/sec-x-patch-queue/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sec-x-patch-queue/starter.py"
+          },
+          "tests": {
+            "file": "practice/sec-x-patch-queue/tests.py"
+          },
+          "solution": {
+            "file": "practice/sec-x-patch-queue/solution.py"
+          }
+        },
+        {
+          "id": "sec-q-score-or-kev",
+          "type": "quiz",
+          "question": "You can patch one system today. A: severity 9.8, on an internal test machine, not in KEV. B: severity 7.5, on your public login, in KEV. Which one?",
+          "options": [
+            "B, because attackers use that flaw and can reach the system",
+            "A, because its severity score is the higher of the two",
+            "A, because internal machines usually hold the most sensitive data",
+            "Neither, until you can patch both in one change window"
+          ],
+          "answer": 0,
+          "explanation": "B is exposed and known to be exploited, so CISA's table gives it 14 days at most. A gets 60 days even in the worst case. The score measures how bad a flaw could be in general, and knows nothing about where your system stands."
+        },
+        {
+          "id": "sec-q-kev-meaning",
+          "type": "quiz",
+          "question": "A flaw in software you run was added to KEV this morning. What does that tell you?",
+          "options": [
+            "Attackers have used it on your system, so start your incident plan",
+            "The vendor has confirmed it, but nobody has used it so far",
+            "It has a severity score of at least 9, so it comes first",
+            "Attackers have used it somewhere, so your deadline just got shorter"
+          ],
+          "answer": 3,
+          "explanation": "KEV means there's evidence of real attacks on someone. It doesn't say that you were hit, though for the most serious cases you should check. The catalogue isn't based on the severity score, and flaws with middling scores are in it."
+        }
+      ]
+    },
+    {
+      "id": "sec-safe-defaults",
+      "title": "Safe defaults",
+      "duration": "45 min",
+      "videos": [
+        {
+          "youtube": "8GZ6516Kao4",
+          "title": "What is the Principle of Least Privilege? (Google Cloud Tech)"
+        }
+      ],
+      "body": {
+        "file": "lessons/sec-ship/sec-safe-defaults.md"
+      },
+      "resources": [
+        {
+          "title": "OWASP A02: Security Misconfiguration",
+          "url": "https://top10.owasp.org/2025/A02_2025-Security_Misconfiguration/"
+        },
+        {
+          "title": "OWASP A10: Mishandling of Exceptional Conditions",
+          "url": "https://top10.owasp.org/2025/A10_2025-Mishandling_of_Exceptional_Conditions/"
+        },
+        {
+          "title": "OWASP: Error Handling",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html"
+        }
+      ],
+      "practice": [
+        {
+          "id": "sec-x-config-problems",
+          "type": "code",
+          "title": "Catch unsafe settings before release",
+          "prompt": {
+            "file": "practice/sec-x-config-problems/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sec-x-config-problems/starter.py"
+          },
+          "tests": {
+            "file": "practice/sec-x-config-problems/tests.py"
+          },
+          "solution": {
+            "file": "practice/sec-x-config-problems/solution.py"
+          }
+        },
+        {
+          "id": "sec-x-fail-closed",
+          "type": "code",
+          "title": "When in doubt, say no",
+          "prompt": {
+            "file": "practice/sec-x-fail-closed/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sec-x-fail-closed/starter.py"
+          },
+          "tests": {
+            "file": "practice/sec-x-fail-closed/tests.py"
+          },
+          "solution": {
+            "file": "practice/sec-x-fail-closed/solution.py"
+          }
+        },
+        {
+          "id": "sec-q-timeout",
+          "type": "quiz",
+          "question": "The service that checks permissions doesn't answer. A user is waiting for a page with other people's invoices. What should your code do?",
+          "options": [
+            "Allow it, since the user has already logged in",
+            "Refuse, show a short error, and log the timeout",
+            "Allow it, and check again when the service is back",
+            "Allow it if the user was allowed the last time"
+          ],
+          "answer": 1,
+          "explanation": "With no answer, you don't know whether they may see it, so the answer is no. An attacker may be able to cause the timeout. A remembered yes is tempting, but the permission may have been removed since. If outages hurt, make the service more reliable."
+        },
+        {
+          "id": "sec-q-backup-job",
+          "type": "quiz",
+          "question": "The nightly backup job runs with full admin rights \"to be safe\". What's the better setup?",
+          "options": [
+            "Full admin rights, but only between 2 and 3 in the morning",
+            "Full admin rights, but with a longer and more random password",
+            "Rights to read the data and add new backups only",
+            "Rights to read the data and to manage the old backups too"
+          ],
+          "answer": 2,
+          "explanation": "The job needs to read data and write new copies. If its key is stolen, the thief can't destroy your backups, which ransomware gangs try to do. A time limit or a stronger password still leaves full control to whoever gets the key. Let another account remove old copies."
+        }
+      ]
+    }
+  ],
+  "project": {
+    "id": "sec-project-release-gate",
+    "title": "A release gate",
+    "brief": {
+      "file": "projects/sec-ship.md"
+    },
+    "checklist": [
+      "One command checks a repo for secrets, unpinned packages and unsafe config",
+      "Exit code is 0 when clean and 1 when there's any problem",
+      "Problems show the file and what's wrong, and never a full secret",
+      "All problems are listed in one run",
+      "A check that crashes makes the gate fail",
+      "A test repo with one planted problem of each kind makes the gate fail",
+      "The gate runs in CI",
+      "README says what it checks and what it can't catch"
+    ],
+    "links": true
+  }
+}

@@ -1,0 +1,269 @@
+{
+  "id": "sd-database",
+  "title": "Get the database right",
+  "summary": "Tables that refuse bad data, indexes chosen from the query plan, and writes that stay correct when two people click at once. Project: the booking core.",
+  "status": "ready",
+  "lessons": [
+    {
+      "id": "sd-data-model",
+      "title": "Model data around rules and questions",
+      "duration": "35 min",
+      "body": {
+        "file": "lessons/sd-database/sd-data-model.md"
+      },
+      "resources": [
+        {
+          "title": "PostgreSQL: constraints",
+          "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+        }
+      ],
+      "practice": [
+        {
+          "id": "sd-x-schema",
+          "type": "code",
+          "title": "Design tables that refuse bad data",
+          "prompt": {
+            "file": "practice/sd-x-schema/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sd-x-schema/starter.py"
+          },
+          "tests": {
+            "file": "practice/sd-x-schema/tests.py"
+          },
+          "solution": {
+            "file": "practice/sd-x-schema/solution.py"
+          }
+        },
+        {
+          "id": "sd-q-price-on-booking",
+          "type": "quiz",
+          "question": "A booking needs a price for its receipt. The event already has a price, which organisers can change. What do you do?",
+          "options": [
+            "Join to the event's price whenever a receipt is shown",
+            "Store the price paid on the booking when it is made",
+            "Join to the event, and forbid price changes after a sale",
+            "Store it on the booking, and update it with the event"
+          ],
+          "answer": 1,
+          "explanation": "What someone paid is a fact about the booking and must not change later. Joining looks cleaner, because it avoids a second copy, but it rewrites every old receipt when the price goes up."
+        },
+        {
+          "id": "sd-q-enforce-one-booking",
+          "type": "quiz",
+          "question": "Where must the rule 'one active booking per seat' be enforced so that it always holds?",
+          "options": [
+            "In the booking function, with tests that cover the taken-seat case",
+            "In the app's front end, by hiding seats that are already taken",
+            "In a nightly job that finds double bookings and refunds them",
+            "In the database, as a unique index on the bookings table"
+          ],
+          "answer": 3,
+          "explanation": "Only the database sees every write from every server. A check in the function is useful for the message, but two requests can both pass it before either one saves."
+        }
+      ]
+    },
+    {
+      "id": "sd-indexes",
+      "title": "Choose an index by reading the query plan",
+      "duration": "45 min",
+      "videos": [
+        {
+          "youtube": "BHCSL_ZifI0",
+          "title": "DB Indexing in System Design Interviews (Hello Interview)",
+          "clips": [
+            {
+              "title": "How a B-tree index finds rows",
+              "start": 30,
+              "end": 238,
+              "then": "sd-x-add-index"
+            }
+          ]
+        }
+      ],
+      "body": {
+        "file": "lessons/sd-database/sd-indexes.md"
+      },
+      "resources": [
+        {
+          "title": "PostgreSQL: multicolumn indexes",
+          "url": "https://www.postgresql.org/docs/current/indexes-multicolumn.html"
+        },
+        {
+          "title": "PostgreSQL: using EXPLAIN",
+          "url": "https://www.postgresql.org/docs/current/using-explain.html"
+        },
+        {
+          "title": "SQLite: EXPLAIN QUERY PLAN",
+          "url": "https://www.sqlite.org/eqp.html"
+        }
+      ],
+      "practice": [
+        {
+          "id": "sd-x-add-index",
+          "type": "code",
+          "title": "Add the one index this query needs",
+          "prompt": {
+            "file": "practice/sd-x-add-index/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sd-x-add-index/starter.py"
+          },
+          "tests": {
+            "file": "practice/sd-x-add-index/tests.py"
+          },
+          "solution": {
+            "file": "practice/sd-x-add-index/solution.py"
+          }
+        },
+        {
+          "id": "sd-x-rewrite-query",
+          "type": "code",
+          "title": "Rewrite a query so it can use its index",
+          "prompt": {
+            "file": "practice/sd-x-rewrite-query/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sd-x-rewrite-query/starter.py"
+          },
+          "tests": {
+            "file": "practice/sd-x-rewrite-query/tests.py"
+          },
+          "solution": {
+            "file": "practice/sd-x-rewrite-query/solution.py"
+          }
+        },
+        {
+          "id": "sd-q-index-order",
+          "type": "quiz",
+          "question": "The page runs: WHERE user_id = 7 ORDER BY created_at DESC LIMIT 20. Which index do you create?",
+          "options": [
+            "(created_at, user_id)",
+            "(created_at) alone",
+            "(user_id) alone",
+            "(user_id, created_at)"
+          ],
+          "answer": 3,
+          "explanation": "Equality first, then the sort column: the database jumps to user 7 and reads the newest 20 in order. (user_id) alone is the tempting one. It finds the rows, but still has to sort all of that user's bookings."
+        },
+        {
+          "id": "sd-q-nine-indexes",
+          "type": "quiz",
+          "question": "Inserts into the bookings table have become slow. It has nine indexes. What do you check first?",
+          "options": [
+            "Whether a tenth index would make the inserts faster",
+            "Which of the indexes are never used by any query",
+            "Whether the table should be split over several servers",
+            "Whether a cache in front of the table would take the load"
+          ],
+          "answer": 1,
+          "explanation": "Every insert must update all nine indexes, so removing unused ones makes each write cheaper. A cache helps with reads and does nothing for inserts. Splitting the table is a far bigger project than dropping an index."
+        }
+      ]
+    },
+    {
+      "id": "sd-concurrent-writes",
+      "title": "Stop two users buying the same seat",
+      "duration": "45 min",
+      "videos": [
+        {
+          "youtube": "3unOa-OwOm8",
+          "title": "Optimistic vs Pessimistic Locks in PostgreSQL (Michael Olech Coding)"
+        }
+      ],
+      "body": {
+        "file": "lessons/sd-database/sd-concurrent-writes.md"
+      },
+      "resources": [
+        {
+          "title": "PostgreSQL: transaction isolation",
+          "url": "https://www.postgresql.org/docs/current/transaction-iso.html"
+        },
+        {
+          "title": "PostgreSQL: explicit locking",
+          "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+        }
+      ],
+      "practice": [
+        {
+          "id": "sd-x-reserve-seat",
+          "type": "code",
+          "title": "Reserve a seat without selling it twice",
+          "prompt": {
+            "file": "practice/sd-x-reserve-seat/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sd-x-reserve-seat/starter.py"
+          },
+          "tests": {
+            "file": "practice/sd-x-reserve-seat/tests.py"
+          },
+          "solution": {
+            "file": "practice/sd-x-reserve-seat/solution.py"
+          }
+        },
+        {
+          "id": "sd-x-save-with-version",
+          "type": "code",
+          "title": "Refuse a save based on old data",
+          "prompt": {
+            "file": "practice/sd-x-save-with-version/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sd-x-save-with-version/starter.py"
+          },
+          "tests": {
+            "file": "practice/sd-x-save-with-version/tests.py"
+          },
+          "solution": {
+            "file": "practice/sd-x-save-with-version/solution.py"
+          }
+        },
+        {
+          "id": "sd-q-hot-seat",
+          "type": "quiz",
+          "question": "A show goes on sale and 500 people click the same front-row seat in one second. How should the server decide who gets it?",
+          "options": [
+            "Read the row's version, then save if the version is unchanged",
+            "Read the seat inside a transaction, then update it if it is free",
+            "One UPDATE that sets the holder only if the seat is still free",
+            "Keep a lock for each seat in the app server's own memory"
+          ],
+          "answer": 2,
+          "explanation": "The conditional update decides in one step, and 499 requests see 0 changed rows. The version column is also safe, but it is meant for rare conflicts and needs an extra read here. Read-then-update inside a default transaction can still sell the seat twice."
+        },
+        {
+          "id": "sd-q-lock-and-charge",
+          "type": "quiz",
+          "question": "A colleague opens a transaction, locks the seat with FOR UPDATE, charges the card, and then commits. What is the main problem?",
+          "options": [
+            "The lock and a connection are held while the card is charged",
+            "FOR UPDATE does not stop other transactions from changing the seat",
+            "The charge is rolled back whenever the database transaction fails",
+            "Locked rows cannot be read by the pages that only show the seat"
+          ],
+          "answer": 0,
+          "explanation": "If the provider takes 30 seconds, the seat and one database connection are blocked for 30 seconds, and a few of those can stop the whole app. Hold the seat in a short transaction, charge with none open, then mark it paid. A rollback cannot undo a charge at another company, which is a further reason to avoid this."
+        }
+      ]
+    }
+  ],
+  "project": {
+    "id": "sd-project-booking-core",
+    "title": "The booking core",
+    "brief": {
+      "file": "projects/sd-database.md"
+    },
+    "checklist": [
+      "Schema with NOT NULL, CHECK, UNIQUE and foreign keys, each tried by hand",
+      "A cancelled booking stays in the table and frees its seat",
+      "Seed script that gives the same data on every run",
+      "Five main queries written down, each with its query plan",
+      "Two indexes, each with a reason and its plan before and after",
+      "book_seat decides with a conditional write or a constraint, not a SELECT alone",
+      "Test with two connections: exactly one booking succeeds",
+      "1,000 random attempts leave no seat with two active bookings"
+    ],
+    "links": true
+  }
+}

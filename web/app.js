@@ -603,7 +603,7 @@ function videoBlock(host, lesson, videos) {
     const single = videos.length === 1 && !clips;
     host.innerHTML = `
       <div class="step-label">Step 1 · Watch</div>
-      ${single ? "" : `<div class="watch-head"><span>${clipCount() ? `${clipCount()} short clips · about ${Math.round(minutes() / 60)} min` : `${videos.length} videos`}</span>
+      ${single ? "" : `<div class="watch-head"><span>${clipCount() ? `${clipCount()} short clip${clipCount() === 1 ? "" : "s"} · about ${Math.round(minutes() / 60)} min` : `${videos.length} videos`}</span>
         ${anyClips ? `<button class="link-btn" data-mode="${st.mode === "clips" ? "full" : "clips"}">${st.mode === "clips" ? "Watch full videos instead" : "Use short clips <span class=\"beta\">beta</span>"}</button>` : ""}</div>`}
       <div class="player">${playerHtml(v, lesson.title, play, clip)}</div>
       <div class="now-playing">

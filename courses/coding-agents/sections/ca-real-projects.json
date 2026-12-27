@@ -1,0 +1,338 @@
+{
+  "id": "ca-real-projects",
+  "title": "Work safely on real projects",
+  "summary": "Keep secrets in, keep hostile text out, control cost, and turn team rules into checks. Capstone: ship one feature from brief to merge.",
+  "status": "ready",
+  "lessons": [
+    {
+      "id": "ca-secrets-packages",
+      "title": "Keep secrets out and check every new package",
+      "duration": "40 min",
+      "videos": [
+        {
+          "youtube": "ajfQWhGQGLE",
+          "title": "Codex & AI Coding Agents (freeCodeCamp.org)",
+          "clips": [
+            {
+              "title": "Keep secrets secret",
+              "start": 4558,
+              "end": 4974,
+              "then": "ca-x-find-secrets"
+            }
+          ]
+        }
+      ],
+      "body": {
+        "file": "lessons/ca-real-projects/ca-secrets-packages.md"
+      },
+      "resources": [
+        {
+          "title": "Push protection (GitHub docs)",
+          "url": "https://docs.github.com/en/code-security/concepts/secret-security/push-protection"
+        },
+        {
+          "title": "Package hallucinations (USENIX Security 2025)",
+          "url": "https://www.usenix.org/conference/usenixsecurity25/presentation/spracklen"
+        },
+        {
+          "title": "Invented package names in newer models (Socket, 2026)",
+          "url": "https://socket.dev/blog/slopsquatting-targets-across-frontier-llms"
+        },
+        {
+          "title": "Study: secrets in agent PRs (2026)",
+          "url": "https://arxiv.org/abs/2607.12428"
+        }
+      ],
+      "practice": [
+        {
+          "id": "ca-x-find-secrets",
+          "type": "code",
+          "title": "Find secrets in a diff",
+          "prompt": {
+            "file": "practice/ca-x-find-secrets/prompt.md"
+          },
+          "starter": {
+            "file": "practice/ca-x-find-secrets/starter.py"
+          },
+          "tests": {
+            "file": "practice/ca-x-find-secrets/tests.py"
+          },
+          "solution": {
+            "file": "practice/ca-x-find-secrets/solution.py"
+          }
+        },
+        {
+          "id": "ca-x-risky-packages",
+          "type": "code",
+          "title": "Question every new package",
+          "prompt": {
+            "file": "practice/ca-x-risky-packages/prompt.md"
+          },
+          "starter": {
+            "file": "practice/ca-x-risky-packages/starter.py"
+          },
+          "tests": {
+            "file": "practice/ca-x-risky-packages/tests.py"
+          },
+          "solution": {
+            "file": "practice/ca-x-risky-packages/solution.py"
+          }
+        },
+        {
+          "id": "ca-q-pushed-key",
+          "type": "quiz",
+          "question": "You pushed a commit with a live API key. A minute later you removed the key and pushed again. The repo is private. What do you do now?",
+          "options": [
+            "Nothing more, because the key is gone and the repo is private",
+            "Rewrite the Git history first, so that the old commit disappears",
+            "Revoke the key now, then create a new one and check the logs",
+            "Ask your teammates to delete the copies of the repo they've pulled"
+          ],
+          "answer": 2,
+          "explanation": "The old commit still contains the key, and any copy of the repo has it. Only revoking makes those copies harmless. Rewriting history is tempting because it feels thorough, but it's slow, it can't reach existing copies, and the key works the whole time."
+        }
+      ]
+    },
+    {
+      "id": "ca-untrusted-text",
+      "title": "Treat outside text as untrusted",
+      "duration": "35 min",
+      "videos": [
+        {
+          "youtube": "owmJyKVu5f8",
+          "title": "Engineering practices that make coding agents work (Simon Willison, The Pragmatic Summit)",
+          "clips": [
+            {
+              "title": "Prompt injection and the lethal trifecta",
+              "start": 772,
+              "end": 964,
+              "then": "ca-q-issue-bot"
+            },
+            {
+              "title": "Why sandboxing matters",
+              "start": 978,
+              "end": 1044,
+              "then": "ca-x-hidden-text"
+            }
+          ]
+        }
+      ],
+      "body": {
+        "file": "lessons/ca-real-projects/ca-untrusted-text.md"
+      },
+      "resources": [
+        {
+          "title": "Claude Code GitHub Action case (Microsoft, 2026)",
+          "url": "https://www.microsoft.com/en-us/security/blog/2026/06/05/securing-ci-cd-in-agentic-world-claude-code-github-action-case/"
+        },
+        {
+          "title": "Three agents, one GitHub issue (CSA, 2026)",
+          "url": "https://labs.cloudsecurityalliance.org/research/csa-research-note-ai-coding-agent-cicd-secrets-20260808-csa/"
+        },
+        {
+          "title": "Claude Code: security",
+          "url": "https://code.claude.com/docs/en/security"
+        }
+      ],
+      "practice": [
+        {
+          "id": "ca-x-hidden-text",
+          "type": "code",
+          "title": "Show the text you can't see",
+          "prompt": {
+            "file": "practice/ca-x-hidden-text/prompt.md"
+          },
+          "starter": {
+            "file": "practice/ca-x-hidden-text/starter.py"
+          },
+          "tests": {
+            "file": "practice/ca-x-hidden-text/tests.py"
+          },
+          "solution": {
+            "file": "practice/ca-x-hidden-text/solution.py"
+          }
+        },
+        {
+          "id": "ca-q-issue-bot",
+          "type": "quiz",
+          "question": "A bot reads every new public issue, posts a comment, and runs with your deploy key in its environment. You can make one change today. Which helps most?",
+          "options": [
+            "Tell the bot in its prompt to ignore instructions inside issues",
+            "Take the deploy key out of the bot's workflow completely",
+            "Strip HTML comments from each issue before the bot reads it",
+            "Switch the bot to a newer model that resists prompt injection"
+          ],
+          "answer": 1,
+          "explanation": "With no key to reach, a successful trick has much less to steal. Stripping comments removes one hiding place, and an attacker can write the same words in plain sight. Better prompts and newer models lower the odds, but the key is still there on the day they fail."
+        }
+      ]
+    },
+    {
+      "id": "ca-cost-and-parallel",
+      "title": "Control cost, context and parallel work",
+      "duration": "35 min",
+      "videos": [
+        {
+          "youtube": "yv8VZpov8bk",
+          "title": "I'm using claude --worktree for everything now (Matt Pocock)",
+          "clips": [
+            {
+              "title": "What a git worktree does",
+              "start": 31,
+              "end": 142,
+              "then": "ca-q-same-file"
+            }
+          ]
+        }
+      ],
+      "body": {
+        "file": "lessons/ca-real-projects/ca-cost-and-parallel.md"
+      },
+      "resources": [
+        {
+          "title": "Manage costs (Claude Code docs)",
+          "url": "https://code.claude.com/docs/en/costs"
+        },
+        {
+          "title": "git worktree",
+          "url": "https://git-scm.com/docs/git-worktree"
+        },
+        {
+          "title": "Worktrees in Codex",
+          "url": "https://learn.chatgpt.com/docs/environments/git-worktrees"
+        }
+      ],
+      "practice": [
+        {
+          "id": "ca-x-input-tokens",
+          "type": "code",
+          "title": "Count what a long session sends",
+          "prompt": {
+            "file": "practice/ca-x-input-tokens/prompt.md"
+          },
+          "starter": {
+            "file": "practice/ca-x-input-tokens/starter.py"
+          },
+          "tests": {
+            "file": "practice/ca-x-input-tokens/tests.py"
+          },
+          "solution": {
+            "file": "practice/ca-x-input-tokens/solution.py"
+          }
+        },
+        {
+          "id": "ca-q-same-session",
+          "type": "quiz",
+          "question": "You've spent 25 turns fixing a login bug, and it's merged. Next is an unrelated colour change on the bookings page. Same session or new?",
+          "options": [
+            "Same session, because the agent already knows your project well",
+            "Same session, because a cached conversation costs nothing to resend",
+            "New session, because one session can't edit both Python and CSS",
+            "New session, because the login history adds cost and no help"
+          ],
+          "answer": 3,
+          "explanation": "Every turn would send the login conversation again, and none of it helps with colours. Caching makes the repeat cheaper, but not free. What the agent \"knows\" about the project is in the files, and it can read the one it needs."
+        },
+        {
+          "id": "ca-q-same-file",
+          "type": "quiz",
+          "question": "Two tasks are ready: add a discount and add a tip. Both need to change `quote()` in `pricing.py`. How do you run them?",
+          "options": [
+            "One after the other, so that the second builds on the merged first",
+            "In parallel, in two worktrees, and then merge the two branches",
+            "In parallel, in the same folder, so that they see each other's edits",
+            "In parallel, with a third agent to sort out any conflicts at the end"
+          ],
+          "answer": 0,
+          "explanation": "Both tasks change the same function, and whether a tip is counted before or after the discount matters. Worktrees keep the files apart while you work, but the conflict is still waiting at the merge, along with that decision."
+        }
+      ]
+    },
+    {
+      "id": "ca-team-rules",
+      "title": "Turn team rules into checks",
+      "duration": "35 min",
+      "body": {
+        "file": "lessons/ca-real-projects/ca-team-rules.md"
+      },
+      "resources": [
+        {
+          "title": "Protected branches (GitHub docs)",
+          "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches"
+        },
+        {
+          "title": "Hooks guide (Claude Code docs)",
+          "url": "https://code.claude.com/docs/en/hooks-guide"
+        },
+        {
+          "title": "What is happening with code reviews? (2026)",
+          "url": "https://newsletter.pragmaticengineer.com/p/what-is-happening-with-code-reviews"
+        }
+      ],
+      "practice": [
+        {
+          "id": "ca-x-protect-folders",
+          "type": "code",
+          "title": "Write a hook that blocks an edit",
+          "prompt": {
+            "file": "practice/ca-x-protect-folders/prompt.md"
+          },
+          "starter": {
+            "file": "practice/ca-x-protect-folders/starter.py"
+          },
+          "tests": {
+            "file": "practice/ca-x-protect-folders/tests.py"
+          },
+          "solution": {
+            "file": "practice/ca-x-protect-folders/solution.py"
+          }
+        },
+        {
+          "id": "ca-q-place-rules",
+          "type": "quiz",
+          "question": "Your team has three rules: prefer short functions, don't let an agent edit `migrations/` on your machine, and never merge with failing tests. Where does each one go?",
+          "options": [
+            "Short functions in a hook, migrations in CI, tests in AGENTS.md",
+            "All three in AGENTS.md, so that they're easy to find in one place",
+            "Short functions in AGENTS.md, migrations in a hook, tests in CI",
+            "All three in CI, so that no agent or person can get around them"
+          ],
+          "answer": 2,
+          "explanation": "A preference is guidance. A local action needs something on that machine to stop it, which is a hook. A merge rule has to hold for everyone, so CI and a protected branch enforce it. Putting everything in CI is tempting, but \"prefer short functions\" has honest exceptions, and people learn to ignore checks that complain without a good reason."
+        },
+        {
+          "id": "ca-q-ci-edit",
+          "type": "quiz",
+          "question": "An agent's PR fixes a small bug and also edits the CI workflow file. The build used to fail and is now green. Who must look at it?",
+          "options": [
+            "A person who understands the CI setup, before it's merged",
+            "A second agent, as long as it runs in a fresh, clean session",
+            "Nobody extra, because a green build is what the rule asks for",
+            "The person who reported the bug, to confirm that it's fixed"
+          ],
+          "answer": 0,
+          "explanation": "The change may have made the check easier instead of fixing the code, so the green build can't vouch for itself. A second agent can point out suspicious lines, but a change to the gate needs a person who will answer for it."
+        }
+      ]
+    }
+  ],
+  "project": {
+    "id": "ca-project-ship-it",
+    "title": "Capstone: ship one feature end to end",
+    "brief": {
+      "file": "projects/ca-project-ship-it.md"
+    },
+    "checklist": [
+      "A one-page brief with \"Done when\" items that can be checked",
+      "A plan with at least three slices, and your edits visible in its history",
+      "Saved output that shows tests failing before the code existed",
+      "At least two small PRs, with descriptions you wrote",
+      "CI runs the tests and a secrets check on every PR",
+      "`main` is protected, or every change was merged through a green PR",
+      "Review notes list problems found and suggestions rejected",
+      "`SHIPPED.md` says what you delegated, what went wrong, and rough time and cost",
+      "The feature is in use, or a stranger can try it from the README"
+    ],
+    "links": true
+  }
+}

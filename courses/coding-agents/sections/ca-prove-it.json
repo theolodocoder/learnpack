@@ -1,0 +1,221 @@
+{
+  "id": "ca-prove-it",
+  "title": "Make it prove the work",
+  "summary": "Watch a test fail first, write tests that catch wrong code, and debug from evidence. Project: fix a real bug at its cause.",
+  "status": "ready",
+  "lessons": [
+    {
+      "id": "ca-failing-test-first",
+      "title": "Start with a failing test",
+      "duration": "30 min",
+      "videos": [
+        {
+          "youtube": "hYZdIwFIy-c",
+          "title": "Red Green Refactor is OP With Claude Code (Matt Pocock)"
+        }
+      ],
+      "body": {
+        "file": "lessons/ca-prove-it/ca-failing-test-first.md"
+      },
+      "resources": [
+        {
+          "title": "Red/green TDD (Simon Willison)",
+          "url": "https://simonwillison.net/guides/agentic-engineering-patterns/red-green-tdd/"
+        },
+        {
+          "title": "Give the agent a check to run (Claude Code docs)",
+          "url": "https://code.claude.com/docs/en/best-practices"
+        },
+        {
+          "title": "ImpossibleBench (2025)",
+          "url": "https://arxiv.org/abs/2510.20270"
+        }
+      ],
+      "practice": [
+        {
+          "id": "ca-x-red-green",
+          "type": "code",
+          "title": "Did the session go red, then green?",
+          "prompt": {
+            "file": "practice/ca-x-red-green/prompt.md"
+          },
+          "starter": {
+            "file": "practice/ca-x-red-green/starter.py"
+          },
+          "tests": {
+            "file": "practice/ca-x-red-green/tests.py"
+          },
+          "solution": {
+            "file": "practice/ca-x-red-green/solution.py"
+          }
+        },
+        {
+          "id": "ca-q-passed-first-run",
+          "type": "quiz",
+          "question": "The agent writes a test for a new feature and runs it before writing any code. It passes. What does that tell you?",
+          "options": [
+            "The feature already works, so you can close the ticket",
+            "The agent wrote the code early and forgot to mention it",
+            "The test is fine, because it'll catch any later mistakes",
+            "The test may not check the feature, so look at it now"
+          ],
+          "answer": 3,
+          "explanation": "A test for something that doesn't exist should fail. If it passes, it may assert nothing useful, or never run the new path. The feature might already exist, but you'd have to check that before closing the ticket."
+        }
+      ]
+    },
+    {
+      "id": "ca-tests-that-catch",
+      "title": "Write tests that catch wrong code",
+      "duration": "40 min",
+      "videos": [
+        {
+          "youtube": "ajfQWhGQGLE",
+          "title": "Codex & AI Coding Agents (freeCodeCamp.org)",
+          "clips": [
+            {
+              "title": "Tests that agree with the code",
+              "start": 3673,
+              "end": 3924,
+              "then": "ca-x-check-merge"
+            }
+          ]
+        }
+      ],
+      "body": {
+        "file": "lessons/ca-prove-it/ca-tests-that-catch.md"
+      },
+      "resources": [
+        {
+          "title": "unittest (Python docs)",
+          "url": "https://docs.python.org/3/library/unittest.html"
+        },
+        {
+          "title": "How to review agent pull requests (GitHub, 2026)",
+          "url": "https://github.blog/ai-and-ml/generative-ai/agent-pull-requests-are-everywhere-heres-how-to-review-them/"
+        }
+      ],
+      "practice": [
+        {
+          "id": "ca-x-check-merge",
+          "type": "code",
+          "title": "Write a test that catches four bugs",
+          "prompt": {
+            "file": "practice/ca-x-check-merge/prompt.md"
+          },
+          "starter": {
+            "file": "practice/ca-x-check-merge/starter.py"
+          },
+          "tests": {
+            "file": "practice/ca-x-check-merge/tests.py"
+          },
+          "solution": {
+            "file": "practice/ca-x-check-merge/solution.py"
+          }
+        },
+        {
+          "id": "ca-q-full-coverage",
+          "type": "quiz",
+          "question": "Chairtime's pricing file has 100% test coverage. A discount bug still reached customers. What's the most likely reason?",
+          "options": [
+            "The tests ran the discount line but never checked its result",
+            "The coverage tool counted some of the lines more than once",
+            "The tests were run on a different version of Python",
+            "The file needed more tests to get its coverage any higher"
+          ],
+          "answer": 0,
+          "explanation": "Coverage records which lines ran. A test can run a line and never look at the answer, or look only at easy inputs. More tests for the sake of coverage can't help, because it's already at 100%. You need better checks, not more lines run."
+        }
+      ]
+    },
+    {
+      "id": "ca-debug-with-evidence",
+      "title": "Debug with evidence",
+      "duration": "40 min",
+      "body": {
+        "file": "lessons/ca-prove-it/ca-debug-with-evidence.md"
+      },
+      "resources": [
+        {
+          "title": "git bisect",
+          "url": "https://git-scm.com/docs/git-bisect"
+        },
+        {
+          "title": "Debug mode (Grok Build docs)",
+          "url": "https://docs.grok.com/build/agents-window/agent/debug-mode"
+        },
+        {
+          "title": "Agentic coding at ClickHouse (2026)",
+          "url": "https://clickhouse.com/blog/agentic-coding"
+        }
+      ],
+      "practice": [
+        {
+          "id": "ca-x-root-cause",
+          "type": "code",
+          "title": "Fix the cause, not the caller",
+          "prompt": {
+            "file": "practice/ca-x-root-cause/prompt.md"
+          },
+          "starter": {
+            "file": "practice/ca-x-root-cause/starter.py"
+          },
+          "tests": {
+            "file": "practice/ca-x-root-cause/tests.py"
+          },
+          "solution": {
+            "file": "practice/ca-x-root-cause/solution.py"
+          }
+        },
+        {
+          "id": "ca-x-first-bad",
+          "type": "code",
+          "title": "Find the commit that broke it",
+          "prompt": {
+            "file": "practice/ca-x-first-bad/prompt.md"
+          },
+          "starter": {
+            "file": "practice/ca-x-first-bad/starter.py"
+          },
+          "tests": {
+            "file": "practice/ca-x-first-bad/tests.py"
+          },
+          "solution": {
+            "file": "practice/ca-x-first-bad/solution.py"
+          }
+        },
+        {
+          "id": "ca-q-swallowed-error",
+          "type": "quiz",
+          "question": "Saving a booking sometimes fails. The agent wraps the save in `try/except: pass`, and the test that crashed is now green. Do you accept it?",
+          "options": [
+            "Yes, because the test is green and the page no longer crashes",
+            "Yes, if it also adds a comment that explains the empty except",
+            "No, because the save still fails and now nobody will find out",
+            "No, because it should catch one named exception and then pass"
+          ],
+          "answer": 2,
+          "explanation": "The customer sees no error and has no booking, which is worse than the crash. Catching a named exception is better style, and it still hides the failed save. Ask why the save fails, and what the customer should see when it does."
+        }
+      ]
+    }
+  ],
+  "project": {
+    "id": "ca-project-fix-a-bug",
+    "title": "Fix a real bug",
+    "brief": {
+      "file": "projects/ca-project-fix-a-bug.md"
+    },
+    "checklist": [
+      "The bug is reproduced with the smallest input you could find",
+      "A failing test is committed before the fix",
+      "The failing output is saved",
+      "At least three possible causes, each with the evidence for or against it",
+      "Every caller of the changed function is listed",
+      "The fix is at the root cause, and every caller works",
+      "All tests pass, and that output is saved too",
+      "`BUG.md` explains the cause and why the fix belongs there"
+    ],
+    "links": true
+  }
+}

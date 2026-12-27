@@ -1,0 +1,44 @@
+{
+  "format": 1,
+  "id": "security-for-developers",
+  "title": "Practical Security for Developers",
+  "description": "You'll be able to find and fix the flaws that attackers use most, from broken access control and injection to leaked secrets and fooled AI features. You'll also be able to spot an attack in your logs and act in the right order when something goes wrong.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Promise Okafor"
+  },
+  "license": "CC-BY-4.0",
+  "language": "python",
+  "requirements": {
+    "python": []
+  },
+  "support": "support",
+  "features": {
+    "notes": true,
+    "timer": true,
+    "focusMode": true,
+    "studyStats": true,
+    "review": true,
+    "browser": true
+  },
+  "theme": { "cover": { "light": "cover-light.webp", "dark": "cover-dark.webp" },
+    "accent": "#0F766E"
+  },
+  "sections": [
+    {
+      "include": "sections/sec-think.json"
+    },
+    {
+      "include": "sections/sec-identity.json"
+    },
+    {
+      "include": "sections/sec-input.json"
+    },
+    {
+      "include": "sections/sec-ship.json"
+    },
+    {
+      "include": "sections/sec-respond.json"
+    }
+  ]
+}

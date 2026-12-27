@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "id": "system-design",
+  "title": "System Design That Works",
+  "description": "You will be able to design a web app that stays correct and fast as it grows, and to say why each part is there. You will practise the pieces that break in real life, such as double bookings, retries, caches, queues and AI costs, and finish with a design you can defend.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Promise Okafor"
+  },
+  "license": "CC-BY-4.0",
+  "language": "python",
+  "requirements": {
+    "python": []
+  },
+  "theme": { "cover": { "light": "cover-light.webp", "dark": "cover-dark.webp" },
+    "accent": "#2563EB"
+  },
+  "features": {
+    "notes": true,
+    "timer": true,
+    "focusMode": true,
+    "studyStats": true,
+    "review": true,
+    "browser": true
+  },
+  "sections": [
+    {
+      "include": "sections/sd-start-simple.json"
+    },
+    {
+      "include": "sections/sd-database.json"
+    },
+    {
+      "include": "sections/sd-traffic.json"
+    },
+    {
+      "include": "sections/sd-failure.json"
+    },
+    {
+      "include": "sections/sd-background.json"
+    },
+    {
+      "include": "sections/sd-operate.json"
+    }
+  ]
+}

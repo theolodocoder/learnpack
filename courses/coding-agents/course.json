@@ -1,0 +1,42 @@
+{
+  "format": 1,
+  "id": "coding-agents",
+  "title": "Ship Software with AI Agents",
+  "description": "Brief a coding agent, make it prove its work with tests, and review its changes before they reach your main branch. You'll be able to ship small, safe pull requests on a real project, with any agent tool.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Promise Okafor"
+  },
+  "license": "CC-BY-4.0",
+  "language": "python",
+  "requirements": {
+    "python": []
+  },
+  "theme": { "cover": { "light": "cover-light.webp", "dark": "cover-dark.webp" },
+    "accent": "#C2410C"
+  },
+  "features": {
+    "notes": true,
+    "timer": true,
+    "focusMode": true,
+    "studyStats": true,
+    "review": true
+  },
+  "sections": [
+    {
+      "include": "sections/ca-start-safe.json"
+    },
+    {
+      "include": "sections/ca-hand-over.json"
+    },
+    {
+      "include": "sections/ca-prove-it.json"
+    },
+    {
+      "include": "sections/ca-review-ship.json"
+    },
+    {
+      "include": "sections/ca-real-projects.json"
+    }
+  ]
+}

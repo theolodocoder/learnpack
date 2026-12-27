@@ -1,0 +1,169 @@
+{
+  "id": "ca-start-safe",
+  "title": "Start safe",
+  "summary": "Decide what to hand to an agent, and set up your repo so that its mistakes are cheap. Project: prove your protection works, then make one tiny change.",
+  "status": "ready",
+  "lessons": [
+    {
+      "id": "ca-what-agents-do",
+      "title": "What a coding agent does, and what to hand over",
+      "duration": "30 min",
+      "videos": [
+        {
+          "youtube": "XMRVjsIpCZM",
+          "title": "How Claude Code actually works: the agent loop, step by step (LearnThatStack)"
+        }
+      ],
+      "body": {
+        "file": "lessons/ca-start-safe/ca-what-agents-do.md"
+      },
+      "resources": [
+        {
+          "title": "How Claude Code works (official docs)",
+          "url": "https://code.claude.com/docs/en/how-claude-code-works"
+        },
+        {
+          "title": "METR: 2026 update on AI and developer speed",
+          "url": "https://metr.org/blog/2026-02-24-uplift-update/"
+        },
+        {
+          "title": "Trial: AI assistance and coding skills (Anthropic, 2026)",
+          "url": "https://www.anthropic.com/research/AI-assistance-coding-skills"
+        }
+      ],
+      "practice": [
+        {
+          "id": "ca-x-choose-mode",
+          "type": "code",
+          "title": "Choose how to do the task",
+          "prompt": {
+            "file": "practice/ca-x-choose-mode/prompt.md"
+          },
+          "starter": {
+            "file": "practice/ca-x-choose-mode/starter.py"
+          },
+          "tests": {
+            "file": "practice/ca-x-choose-mode/tests.py"
+          },
+          "solution": {
+            "file": "practice/ca-x-choose-mode/solution.py"
+          }
+        },
+        {
+          "id": "ca-q-exam-homework",
+          "type": "quiz",
+          "question": "You're learning async Python for an exam next month. An agent could finish this week's homework in two minutes. What do you do?",
+          "options": [
+            "Let the agent write it, then read the finished code carefully",
+            "Write it yourself, and ask the agent to explain what confuses you",
+            "Let the agent write it, then ask for a second version to compare",
+            "Pair with the agent, and approve each change that it makes"
+          ],
+          "answer": 1,
+          "explanation": "The goal is the skill, so you need to do the thinking. In a 2026 trial, people who coded by hand scored 67% on a quiz against 50% for the AI group, and those who asked for explanations kept more. Reading finished code feels like learning, but it skips the part where you get stuck and work it out."
+        },
+        {
+          "id": "ca-q-first-delegation",
+          "type": "quiz",
+          "question": "Your team is trying an agent for the first time. Which task is the best one to hand over completely?",
+          "options": [
+            "Move customer passwords to a new hashing method",
+            "Make the checkout code cleaner and easier to read",
+            "Delete customer accounts that nobody has used in a year",
+            "Add tests for a date formatter, with examples of the output"
+          ],
+          "answer": 3,
+          "explanation": "The date formatter is low risk, and the examples make it cheap to check. Passwords and deletes have a large blast radius. Cleaning up the checkout sounds safe, but nobody can say when it's finished, and it touches money."
+        }
+      ]
+    },
+    {
+      "id": "ca-safe-setup",
+      "title": "Set up so mistakes are cheap",
+      "duration": "40 min",
+      "body": {
+        "file": "lessons/ca-start-safe/ca-safe-setup.md"
+      },
+      "resources": [
+        {
+          "title": "Claude Code: permission modes",
+          "url": "https://code.claude.com/docs/en/permission-modes"
+        },
+        {
+          "title": "Codex: approvals and security",
+          "url": "https://learn.chatgpt.com/docs/agent-approvals-security"
+        },
+        {
+          "title": "Grok Build: run modes",
+          "url": "https://docs.grok.com/build/agents-window/agent/security/run-modes"
+        },
+        {
+          "title": "What happened at PocketOS (The Register, 2026)",
+          "url": "https://www.theregister.com/software/2026/04/27/cursor-opus-agent-snuffs-out-startups-production-database/5224442"
+        }
+      ],
+      "practice": [
+        {
+          "id": "ca-x-command-rules",
+          "type": "code",
+          "title": "Allow, ask or deny a command",
+          "prompt": {
+            "file": "practice/ca-x-command-rules/prompt.md"
+          },
+          "starter": {
+            "file": "practice/ca-x-command-rules/starter.py"
+          },
+          "tests": {
+            "file": "practice/ca-x-command-rules/tests.py"
+          },
+          "solution": {
+            "file": "practice/ca-x-command-rules/solution.py"
+          }
+        },
+        {
+          "id": "ca-q-unread-script",
+          "type": "quiz",
+          "question": "Halfway through a task, the agent asks to run `./scripts/cleanup.sh`. You've never opened that script. What now?",
+          "options": [
+            "Say no for now, open the script, and decide once you know what it does",
+            "Approve it, because you're on a branch and can undo the changes later",
+            "Approve it, because the script is already part of your own repository",
+            "Ask the agent if the script is safe, and approve it if it says yes"
+          ],
+          "answer": 0,
+          "explanation": "A script can do anything you can do. A branch protects your code, but it doesn't protect a database, a server or files outside the repo. Being in the repo doesn't make a script safe to run right now. The agent's summary can help, and reading the file settles it."
+        },
+        {
+          "id": "ca-q-env-control",
+          "type": "quiz",
+          "question": "You need to be sure that a Python script run by the agent can't read `.env`. Which control does that?",
+          "options": [
+            "A line in AGENTS.md that says never to open `.env`",
+            "A rule that denies the agent's file-reading tool on `.env`",
+            "A sandbox set to block commands from reading `.env`",
+            "A rule that asks you before the agent edits `.env`"
+          ],
+          "answer": 2,
+          "explanation": "A sandbox limits the running program itself, so it doesn't matter how the script opens the file. The tempting answer is the deny rule on the file tool. It stops the agent's own read tool, but a Python script opens files without using that tool. Many sandboxes allow reads by default, so check that `.env` is really blocked."
+        }
+      ]
+    }
+  ],
+  "project": {
+    "id": "ca-project-safe-change",
+    "title": "Safe first change",
+    "brief": {
+      "file": "projects/ca-project-safe-change.md"
+    },
+    "checklist": [
+      "A new branch, started from a clean `git status`",
+      "`.env` is listed in `.gitignore` and holds only a fake value",
+      "Deny rules exist for reading `.env` and for at least two destructive commands (or the Git hook, without an agent)",
+      "One harmless attempt was blocked, and the message is saved",
+      "Tests were run before and after the change",
+      "The change is 20 lines or fewer and you've read all of it",
+      "`SAFETY.md` lists the rules, the blocked attempt and a link to the diff"
+    ],
+    "links": true
+  }
+}
