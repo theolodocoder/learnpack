@@ -1,0 +1,213 @@
+{
+  "id": "sd-background",
+  "title": "Work outside the request",
+  "summary": "Move slow work to a job queue you can trust, and add an AI feature without hurting speed, budget or bookings. Project: AI event summaries.",
+  "status": "ready",
+  "lessons": [
+    {
+      "id": "sd-background-jobs",
+      "title": "Move slow work to a background job",
+      "duration": "50 min",
+      "videos": [
+        {
+          "youtube": "5YLpjPmsPCA",
+          "title": "What is the Transactional Outbox Pattern? (Confluent)",
+          "clips": [
+            {
+              "title": "When you do need a separate queue: the outbox",
+              "start": 12,
+              "end": 215,
+              "then": "sd-q-kafka-or-table"
+            }
+          ]
+        }
+      ],
+      "body": {
+        "file": "lessons/sd-background/sd-background-jobs.md"
+      },
+      "resources": [
+        {
+          "title": "Introducing Solid Queue (37signals)",
+          "url": "https://dev.37signals.com/introducing-solid-queue/"
+        },
+        {
+          "title": "Amazon SQS: visibility timeout",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html"
+        },
+        {
+          "title": "Avoiding insurmountable queue backlogs (AWS)",
+          "url": "https://builder.aws.com/content/3EuRcgkTP1MI0c7zM8W6HL3WIqA/avoiding-insurmountable-queue-backlogs"
+        }
+      ],
+      "practice": [
+        {
+          "id": "sd-x-job-queue",
+          "type": "code",
+          "title": "Build a job queue on a table",
+          "prompt": {
+            "file": "practice/sd-x-job-queue/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sd-x-job-queue/starter.py"
+          },
+          "tests": {
+            "file": "practice/sd-x-job-queue/tests.py"
+          },
+          "solution": {
+            "file": "practice/sd-x-job-queue/solution.py"
+          }
+        },
+        {
+          "id": "sd-x-drain-time",
+          "type": "code",
+          "title": "How long until the queue catches up?",
+          "prompt": {
+            "file": "practice/sd-x-drain-time/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sd-x-drain-time/starter.py"
+          },
+          "tests": {
+            "file": "practice/sd-x-drain-time/tests.py"
+          },
+          "solution": {
+            "file": "practice/sd-x-drain-time/solution.py"
+          }
+        },
+        {
+          "id": "sd-q-ticket-email",
+          "type": "quiz",
+          "question": "After a booking, Seatly sends a ticket email, which takes about two seconds and sometimes fails. Where should that happen?",
+          "options": [
+            "In the request, before answering, so that errors reach the user",
+            "In a background job, added to a separate queue before the booking",
+            "In the request, after answering, in the memory of the same server",
+            "In a background job, saved together with the booking itself"
+          ],
+          "answer": 3,
+          "explanation": "The user only needs to know that the seat is theirs, and one transaction means that the job exists exactly when the booking does. Adding the job to another system first can leave an email for a booking that was never saved. Work kept in memory is lost when the server restarts."
+        },
+        {
+          "id": "sd-q-kafka-or-table",
+          "type": "quiz",
+          "question": "Seatly needs to run about 50 background jobs a second. The team knows Postgres and has never run Kafka. What do you choose?",
+          "options": [
+            "A jobs table in the Postgres that they already run",
+            "Kafka, since a database table is not meant to be a queue",
+            "Kafka, since each job would then be delivered exactly once",
+            "A list in Redis, since the database would be far too slow"
+          ],
+          "answer": 0,
+          "explanation": "In 2023, 37signals ran about 5.6 million jobs a day, an average of 65 a second, on database tables. The table also commits with the booking. 'Exactly once' is the tempting reason, but Kafka is at-least-once by default, and your email provider is outside its guarantees either way."
+        }
+      ]
+    },
+    {
+      "id": "sd-ai-calls",
+      "title": "Design around a slow, expensive AI call",
+      "duration": "45 min",
+      "body": {
+        "file": "lessons/sd-background/sd-ai-calls.md"
+      },
+      "resources": [
+        {
+          "title": "Claude API: rate limits",
+          "url": "https://platform.claude.com/docs/en/api/rate-limits"
+        },
+        {
+          "title": "Claude API: errors",
+          "url": "https://platform.claude.com/docs/en/api/errors"
+        },
+        {
+          "title": "Claude API: pricing",
+          "url": "https://platform.claude.com/docs/en/about-claude/pricing"
+        },
+        {
+          "title": "OpenAI: latency optimization",
+          "url": "https://developers.openai.com/api/docs/guides/latency-optimization"
+        }
+      ],
+      "practice": [
+        {
+          "id": "sd-x-monthly-cost",
+          "type": "code",
+          "title": "Work out the monthly cost of an AI feature",
+          "prompt": {
+            "file": "practice/sd-x-monthly-cost/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sd-x-monthly-cost/starter.py"
+          },
+          "tests": {
+            "file": "practice/sd-x-monthly-cost/tests.py"
+          },
+          "solution": {
+            "file": "practice/sd-x-monthly-cost/solution.py"
+          }
+        },
+        {
+          "id": "sd-x-ai-fallback",
+          "type": "code",
+          "title": "Answer even when the AI cannot",
+          "prompt": {
+            "file": "practice/sd-x-ai-fallback/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sd-x-ai-fallback/starter.py"
+          },
+          "tests": {
+            "file": "practice/sd-x-ai-fallback/tests.py"
+          },
+          "solution": {
+            "file": "practice/sd-x-ai-fallback/solution.py"
+          }
+        },
+        {
+          "id": "sd-q-overnight-reviews",
+          "type": "quiz",
+          "question": "You want AI summaries of 50,000 old reviews, ready by tomorrow evening. How do you run them?",
+          "options": [
+            "As live calls from many workers at the same time",
+            "As live calls, streamed so that they finish sooner",
+            "Through the provider's batch API, at half the price",
+            "Inside the page request, when a review is first opened"
+          ],
+          "answer": 2,
+          "explanation": "Nobody is waiting, so you can accept results within 24 hours for a 50% lower price, and you do not use up the live rate limit. Many live workers would finish too, at twice the cost and with refused calls. Streaming shows the first words sooner and does not make the whole job faster."
+        },
+        {
+          "id": "sd-q-spend-cap-429",
+          "type": "quiz",
+          "question": "The AI provider returns 429 with no retry-after header, because your monthly spending cap has been reached. What should the code do?",
+          "options": [
+            "Retry with backoff, since 429 is a temporary error",
+            "Stop calling, show the fallback and alert the team",
+            "Retry at once, since no waiting time was given",
+            "Switch to longer prompts, so that fewer calls are needed"
+          ],
+          "answer": 1,
+          "explanation": "Nothing changes until someone raises the cap or the month ends, so every retry fails. Backoff is right for an ordinary 429, which is why this one is tempting. Look at the reason for the error, and do not judge by the status code alone."
+        }
+      ]
+    }
+  ],
+  "project": {
+    "id": "sd-project-ai-summaries",
+    "title": "AI event summaries",
+    "brief": {
+      "file": "projects/sd-background.md"
+    },
+    "checklist": [
+      "One-page design with a diagram and the states of a summary",
+      "Event and job are saved in one transaction, and publishing never calls the AI",
+      "The event page works with a summary, without one, and with the fallback",
+      "Overloads are retried with a growing wait, up to 4 attempts",
+      "A rate limit waits for retry_after and does not count as a failed attempt",
+      "A reached spending cap stops all further calls",
+      "Running a finished job again makes no new AI call",
+      "Daily limit per organiser, with a test",
+      "Monthly cost at example prices and at real prices, with a link and date"
+    ],
+    "links": true
+  }
+}

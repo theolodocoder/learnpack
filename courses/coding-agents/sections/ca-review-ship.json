@@ -1,0 +1,228 @@
+{
+  "id": "ca-review-ship",
+  "title": "Review and ship",
+  "summary": "Read a diff in the right order, catch weakened tests, and open small pull requests that people can trust. Project: a PR you'd defend, with a supplied agent PR to review.",
+  "status": "ready",
+  "lessons": [
+    {
+      "id": "ca-review-a-diff",
+      "title": "Review a diff in the right order",
+      "duration": "40 min",
+      "body": {
+        "file": "lessons/ca-review-ship/ca-review-a-diff.md"
+      },
+      "resources": [
+        {
+          "title": "How to review agent pull requests (GitHub, 2026)",
+          "url": "https://github.blog/ai-and-ml/generative-ai/agent-pull-requests-are-everywhere-heres-how-to-review-them/"
+        },
+        {
+          "title": "Test-passing AI PRs and maintainers (METR, 2026)",
+          "url": "https://metr.org/notes/2026-03-10-many-swe-bench-passing-prs-would-not-be-merged-into-main/"
+        }
+      ],
+      "practice": [
+        {
+          "id": "ca-x-review-paginate",
+          "type": "code",
+          "title": "Review and fix: pagination",
+          "prompt": {
+            "file": "practice/ca-x-review-paginate/prompt.md"
+          },
+          "starter": {
+            "file": "practice/ca-x-review-paginate/starter.py"
+          },
+          "tests": {
+            "file": "practice/ca-x-review-paginate/tests.py"
+          },
+          "solution": {
+            "file": "practice/ca-x-review-paginate/solution.py"
+          }
+        },
+        {
+          "id": "ca-x-review-sql",
+          "type": "code",
+          "title": "Review and fix: customer search",
+          "prompt": {
+            "file": "practice/ca-x-review-sql/prompt.md"
+          },
+          "starter": {
+            "file": "practice/ca-x-review-sql/starter.py"
+          },
+          "tests": {
+            "file": "practice/ca-x-review-sql/tests.py"
+          },
+          "solution": {
+            "file": "practice/ca-x-review-sql/solution.py"
+          }
+        },
+        {
+          "id": "ca-q-ten-minutes",
+          "type": "quiz",
+          "question": "You have ten minutes for a 400-line agent diff that changes payments, two test files and a lot of styling. All tests pass. What do you read first?",
+          "options": [
+            "The payment code, because a mistake there costs the most money",
+            "The files from top to bottom, so that you don't miss anything",
+            "The styling, because it's quick and gets most of the lines done",
+            "The file list against the brief, and then the test changes"
+          ],
+          "answer": 3,
+          "explanation": "The file list shows in seconds whether this is the right change, and the test changes tell you how much the green result is worth. Payment code comes straight after and gets most of your time. Starting there is tempting, but you'd be relying on tests that may have been weakened."
+        }
+      ]
+    },
+    {
+      "id": "ca-weakened-tests",
+      "title": "Catch weakened tests and silent changes",
+      "duration": "40 min",
+      "body": {
+        "file": "lessons/ca-review-ship/ca-weakened-tests.md"
+      },
+      "resources": [
+        {
+          "title": "ImpossibleBench (2025)",
+          "url": "https://arxiv.org/abs/2510.20270"
+        },
+        {
+          "title": "How to review agent pull requests (GitHub, 2026)",
+          "url": "https://github.blog/ai-and-ml/generative-ai/agent-pull-requests-are-everywhere-heres-how-to-review-them/"
+        }
+      ],
+      "practice": [
+        {
+          "id": "ca-x-weakened-tests",
+          "type": "code",
+          "title": "Spot weakened tests",
+          "prompt": {
+            "file": "practice/ca-x-weakened-tests/prompt.md"
+          },
+          "starter": {
+            "file": "practice/ca-x-weakened-tests/starter.py"
+          },
+          "tests": {
+            "file": "practice/ca-x-weakened-tests/tests.py"
+          },
+          "solution": {
+            "file": "practice/ca-x-weakened-tests/solution.py"
+          }
+        },
+        {
+          "id": "ca-x-behaviour-diff",
+          "type": "code",
+          "title": "Compare old and new behaviour",
+          "prompt": {
+            "file": "practice/ca-x-behaviour-diff/prompt.md"
+          },
+          "starter": {
+            "file": "practice/ca-x-behaviour-diff/starter.py"
+          },
+          "tests": {
+            "file": "practice/ca-x-behaviour-diff/tests.py"
+          },
+          "solution": {
+            "file": "practice/ca-x-behaviour-diff/solution.py"
+          }
+        },
+        {
+          "id": "ca-q-flaky-skip",
+          "type": "quiz",
+          "question": "A PR says \"fixed flaky test\". The diff adds a skip marker to the test for double bookings. What do you ask?",
+          "options": [
+            "\"Can you write a comment above the skip with today's date on it?\"",
+            "\"What makes it flaky, and what checks double bookings until it's fixed?\"",
+            "\"Can you run the build a few more times to prove that it's stable now?\"",
+            "\"Can you delete the test, so that we don't carry skipped code around?\""
+          ],
+          "answer": 1,
+          "explanation": "Skipping hides the problem, and it may be a real bug that shows up only sometimes. You need the cause, and you need to know what's unprotected meanwhile. Running the build again proves nothing, because a skipped test can't fail."
+        }
+      ]
+    },
+    {
+      "id": "ca-small-prs",
+      "title": "Ship small pull requests",
+      "duration": "30 min",
+      "videos": [
+        {
+          "youtube": "ajfQWhGQGLE",
+          "title": "Codex & AI Coding Agents (freeCodeCamp.org)",
+          "clips": [
+            {
+              "title": "Git hygiene: small, clear commits",
+              "start": 4269,
+              "end": 4429,
+              "then": "ca-x-pr-problems"
+            }
+          ]
+        }
+      ],
+      "body": {
+        "file": "lessons/ca-review-ship/ca-small-prs.md"
+      },
+      "resources": [
+        {
+          "title": "Anti-patterns (Simon Willison)",
+          "url": "https://simonwillison.net/guides/agentic-engineering-patterns/anti-patterns/"
+        },
+        {
+          "title": "Using Git with coding agents (Simon Willison)",
+          "url": "https://simonwillison.net/guides/agentic-engineering-patterns/using-git-with-coding-agents/"
+        },
+        {
+          "title": "Study: quality of merged agent PRs (2026)",
+          "url": "https://arxiv.org/abs/2601.20109"
+        }
+      ],
+      "practice": [
+        {
+          "id": "ca-x-pr-problems",
+          "type": "code",
+          "title": "Check a pull request before you send it",
+          "prompt": {
+            "file": "practice/ca-x-pr-problems/prompt.md"
+          },
+          "starter": {
+            "file": "practice/ca-x-pr-problems/starter.py"
+          },
+          "tests": {
+            "file": "practice/ca-x-pr-problems/tests.py"
+          },
+          "solution": {
+            "file": "practice/ca-x-pr-problems/solution.py"
+          }
+        },
+        {
+          "id": "ca-q-pr-description",
+          "type": "quiz",
+          "question": "Your PR makes the price parser accept commas. Which description helps the reviewer most?",
+          "options": [
+            "\"parse_price crashed on $1,299.50. Added a test that failed first. Unsure about European prices like 1.299,50.\"",
+            "\"Improved parse_price to make it more reliable, and cleaned up the code around it. All of the tests are passing.\"",
+            "\"Changed line 6 of pricing.py to call replace before partition. Added three lines to test_pricing.py.\"",
+            "\"Updated price parsing as discussed. See the agent's session log for the full reasoning and all of the steps.\""
+          ],
+          "answer": 0,
+          "explanation": "It gives the reason, the proof and the doubt, so the reviewer knows where to look. The one that lists changed lines is accurate, but the diff already shows that. A session log hands the reading work to the reviewer."
+        }
+      ]
+    }
+  ],
+  "project": {
+    "id": "ca-project-defend-a-pr",
+    "title": "A PR you'd defend",
+    "brief": {
+      "file": "projects/ca-project-defend-a-pr.md"
+    },
+    "checklist": [
+      "At least two PRs or branches, each with one purpose",
+      "Each description says why, what changed, how you tested it and what you're unsure about",
+      "`REVIEW.md` was written before anyone else looked",
+      "Test and config changes were reviewed first",
+      "At least one problem is written up with the file, the line and an input that shows it",
+      "That problem is fixed, with a test that failed before the fix",
+      "Proof is included: test output, a screenshot or steps to repeat",
+      "Path B only: you compared your notes with the answers and listed what you missed"
+    ],
+    "links": true
+  }
+}

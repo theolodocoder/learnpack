@@ -1,0 +1,291 @@
+{
+  "id": "ca-hand-over",
+  "title": "Hand over work well",
+  "summary": "Map the code, write a brief with a finish line, review the plan, and keep AGENTS.md short. Project: one feature, properly briefed, with its first slice built.",
+  "status": "ready",
+  "lessons": [
+    {
+      "id": "ca-know-the-code",
+      "title": "Get to know a codebase before changing it",
+      "duration": "35 min",
+      "videos": [
+        {
+          "youtube": "ajfQWhGQGLE",
+          "title": "Codex & AI Coding Agents (freeCodeCamp.org)",
+          "clips": [
+            {
+              "title": "Protect old code with characterisation tests",
+              "start": 3317,
+              "end": 3673,
+              "then": "ca-q-unused-function"
+            }
+          ]
+        }
+      ],
+      "body": {
+        "file": "lessons/ca-hand-over/ca-know-the-code.md"
+      },
+      "resources": [
+        {
+          "title": "Linear walkthroughs (Simon Willison)",
+          "url": "https://simonwillison.net/guides/agentic-engineering-patterns/linear-walkthroughs/"
+        },
+        {
+          "title": "First run the tests (Simon Willison)",
+          "url": "https://simonwillison.net/guides/agentic-engineering-patterns/first-run-the-tests/"
+        },
+        {
+          "title": "Common workflows (Claude Code docs)",
+          "url": "https://code.claude.com/docs/en/common-workflows"
+        }
+      ],
+      "practice": [
+        {
+          "id": "ca-x-find-callers",
+          "type": "code",
+          "title": "Find every caller",
+          "prompt": {
+            "file": "practice/ca-x-find-callers/prompt.md"
+          },
+          "starter": {
+            "file": "practice/ca-x-find-callers/starter.py"
+          },
+          "tests": {
+            "file": "practice/ca-x-find-callers/tests.py"
+          },
+          "solution": {
+            "file": "practice/ca-x-find-callers/solution.py"
+          }
+        },
+        {
+          "id": "ca-q-unused-function",
+          "type": "quiz",
+          "question": "The agent says `export_report()` is unused and offers to delete it. A text search finds only the definition. What do you check first?",
+          "options": [
+            "Whether the function has a docstring that explains its purpose",
+            "Whether something calls it by name, like a scheduled job or config file",
+            "Whether the tests still pass on your machine once it's deleted",
+            "Whether a second agent agrees that nothing is calling the function"
+          ],
+          "answer": 1,
+          "explanation": "A text search and a parser both miss calls made by name from a config file, a scheduler or another repo. Running the tests is tempting and worth doing, but if no test covers the scheduled job, they stay green while the job breaks."
+        }
+      ]
+    },
+    {
+      "id": "ca-write-a-brief",
+      "title": "Write a brief the agent can finish",
+      "duration": "35 min",
+      "body": {
+        "file": "lessons/ca-hand-over/ca-write-a-brief.md"
+      },
+      "resources": [
+        {
+          "title": "Codex: best practices",
+          "url": "https://learn.chatgpt.com/guides/best-practices"
+        },
+        {
+          "title": "Claude Code: best practices",
+          "url": "https://code.claude.com/docs/en/best-practices"
+        }
+      ],
+      "practice": [
+        {
+          "id": "ca-x-task-brief",
+          "type": "code",
+          "title": "Write a brief with a finish line",
+          "prompt": {
+            "file": "practice/ca-x-task-brief/prompt.md"
+          },
+          "starter": {
+            "file": "practice/ca-x-task-brief/starter.py"
+          },
+          "tests": {
+            "file": "practice/ca-x-task-brief/tests.py"
+          },
+          "solution": {
+            "file": "practice/ca-x-task-brief/solution.py"
+          }
+        },
+        {
+          "id": "ca-q-done-when",
+          "type": "quiz",
+          "question": "You're briefing an agent on a search box for the bookings page. Which \"Done when\" can be checked?",
+          "options": [
+            "Search feels fast and gives staff the results they'd expect",
+            "Search is well tested and handles all of the edge cases",
+            "Search follows best practice and matches the rest of the app",
+            "Searching \"tha\" lists Thandi, and an empty search lists everyone"
+          ],
+          "answer": 3,
+          "explanation": "Anyone can run those two examples and get a yes or a no. \"Well tested and handles all of the edge cases\" sounds strict, but it doesn't name one case, so the agent decides what counts."
+        },
+        {
+          "id": "ca-q-missing-detail",
+          "type": "quiz",
+          "question": "A brief says: \"Charge a 20% deposit on every booking. Add a test. Only change pricing.py and its test file.\" Which missing detail is most likely to cause rework?",
+          "options": [
+            "What happens to the deposit when a customer cancels a booking",
+            "How to round when 20% of the price isn't a whole cent",
+            "Which variable names to use inside the new function",
+            "Whether to write the test with unittest or with pytest"
+          ],
+          "answer": 1,
+          "explanation": "Every deposit runs into rounding, and a wrong guess ends up in the code, the test and the till. Cancellation is a real question, but this brief covers only charging, so it can be a separate task. Names and the test style can be copied from the existing files."
+        }
+      ]
+    },
+    {
+      "id": "ca-plan-and-slice",
+      "title": "Plan first, then cut it into slices",
+      "duration": "35 min",
+      "videos": [
+        {
+          "youtube": "ajfQWhGQGLE",
+          "title": "Codex & AI Coding Agents (freeCodeCamp.org)",
+          "clips": [
+            {
+              "title": "Plan mode, and a missing edge case",
+              "start": 1726,
+              "end": 2195,
+              "then": "ca-x-plan-problems"
+            }
+          ]
+        }
+      ],
+      "body": {
+        "file": "lessons/ca-hand-over/ca-plan-and-slice.md"
+      },
+      "resources": [
+        {
+          "title": "Plan mode (Grok Build docs)",
+          "url": "https://docs.grok.com/build/agents-window/agent/plan-mode"
+        },
+        {
+          "title": "Working in small batches (DORA)",
+          "url": "https://dora.dev/capabilities/working-in-small-batches/"
+        },
+        {
+          "title": "AI and stability (DORA, 2026)",
+          "url": "https://dora.dev/insights/balancing-ai-tensions/"
+        }
+      ],
+      "practice": [
+        {
+          "id": "ca-x-plan-problems",
+          "type": "code",
+          "title": "Check a plan before anyone builds it",
+          "prompt": {
+            "file": "practice/ca-x-plan-problems/prompt.md"
+          },
+          "starter": {
+            "file": "practice/ca-x-plan-problems/starter.py"
+          },
+          "tests": {
+            "file": "practice/ca-x-plan-problems/tests.py"
+          },
+          "solution": {
+            "file": "practice/ca-x-plan-problems/solution.py"
+          }
+        },
+        {
+          "id": "ca-q-wrong-direction",
+          "type": "quiz",
+          "question": "The agent is halfway through a six-file change. You've corrected it twice, and it's still building on a wrong idea about how bookings are stored. What's the best next step?",
+          "options": [
+            "Go back to the last commit, fix the brief, and start a clean session",
+            "Explain the storage a third time, with more detail and an example",
+            "Let it finish all six files, then fix the storage part yourself",
+            "Ask a second agent to repair the files while the first one continues"
+          ],
+          "answer": 0,
+          "explanation": "The conversation already contains the wrong idea and two failed corrections, and the code is built on it. A clean start with a better brief is often faster. A third explanation is tempting because so much is done already, but every file you keep rests on the same mistake."
+        }
+      ]
+    },
+    {
+      "id": "ca-agents-md",
+      "title": "AGENTS.md: write only what the repo can't say",
+      "duration": "30 min",
+      "body": {
+        "file": "lessons/ca-hand-over/ca-agents-md.md"
+      },
+      "resources": [
+        {
+          "title": "agents.md",
+          "url": "https://agents.md/"
+        },
+        {
+          "title": "Claude Code: memory and AGENTS.md",
+          "url": "https://code.claude.com/docs/en/memory"
+        },
+        {
+          "title": "Study: do context files help? (2026)",
+          "url": "https://arxiv.org/abs/2602.11988"
+        }
+      ],
+      "practice": [
+        {
+          "id": "ca-x-stale-refs",
+          "type": "code",
+          "title": "Find paths that no longer exist",
+          "prompt": {
+            "file": "practice/ca-x-stale-refs/prompt.md"
+          },
+          "starter": {
+            "file": "practice/ca-x-stale-refs/starter.py"
+          },
+          "tests": {
+            "file": "practice/ca-x-stale-refs/tests.py"
+          },
+          "solution": {
+            "file": "practice/ca-x-stale-refs/solution.py"
+          }
+        },
+        {
+          "id": "ca-q-delete-line",
+          "type": "quiz",
+          "question": "Your AGENTS.md is getting long. Which of these lines should go first?",
+          "options": [
+            "\"Run one test file with `python -m unittest test_pricing`.\"",
+            "\"`schema.sql` is generated. Edit `models.py` and run `make schema`.\"",
+            "\"The `routes` folder has the routes and `templates` has the templates.\"",
+            "\"Bookings before 2024 have no end time. Treat them as one hour.\""
+          ],
+          "answer": 2,
+          "explanation": "The agent can list the folders, and their names already say what they hold. In a 2026 study, overviews like this didn't help. The line about old bookings looks like trivia, but nothing in the code would reveal it before something broke."
+        },
+        {
+          "id": "ca-q-ignored-rule",
+          "type": "quiz",
+          "question": "AGENTS.md says never to edit files in `migrations/`. The agent follows it nearly every time, but last week it edited one. What do you do?",
+          "options": [
+            "Write the rule in capitals and move it to the top of the file",
+            "Add a hook that blocks edits there, and a check in CI",
+            "Repeat the rule in every brief that you write from now on",
+            "Explain in the file why old migrations must not be changed"
+          ],
+          "answer": 1,
+          "explanation": "The rule has no exceptions, so a program should enforce it. Capitals, repetition and a good reason may improve the odds, but they still leave it to the model to comply each time."
+        }
+      ]
+    }
+  ],
+  "project": {
+    "id": "ca-project-briefed-feature",
+    "title": "One feature, properly briefed",
+    "brief": {
+      "file": "projects/ca-project-briefed-feature.md"
+    },
+    "checklist": [
+      "`docs/brief.md` fits on one page and has goal, context, constraints and \"Done when\"",
+      "At least three examples with real values, one of them an edge case",
+      "`docs/plan.md` shows your edits as a separate commit",
+      "Two to four slices, each with files, a check and its dependencies",
+      "`AGENTS.md` has 15 lines or fewer, and each line passes the two questions",
+      "Only the first slice is built, and its check passes",
+      "You compared the diff with the brief before committing"
+    ],
+    "links": true
+  }
+}

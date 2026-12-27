@@ -28,6 +28,9 @@ courses/
 ├── ai-engineering/        ← included, free: Python → shipping LLM products in 3 months
 ├── software-engineering/  ← included, free: zero → job-ready junior engineer
 ├── music-theory-keys/     ← included, free: notes to gospel and Afro progressions on the keys
+├── security-for-developers/ ← included, free: find and fix the flaws attackers use most
+├── system-design/         ← included, free: design a web app that stays correct as it grows
+├── coding-agents/         ← included, free: ship small, tested changes with AI coding agents
 └── your-course/           ← write your own: docs/writing-packs.md
 ```
 
@@ -52,7 +55,7 @@ courses/
 
 Open **[theolodocoder.github.io/learnpack](https://theolodocoder.github.io/learnpack/)**. It's the same app: lessons, notes, quizzes, the focus timer, and exercises that run Python ([Pyodide](https://pyodide.org)) or TypeScript right in your browser. Your progress stays in that browser; use **Back up** on a course page to save it to a file.
 
-The web version runs every exercise in both included courses (one AI Engineering asyncio timeout test can occasionally fail in browsers; Check again). Things that need a real computer, such as calling an AI API with your own key or exact Node event-loop behaviour, need the download below. Some sites refuse to be shown inside another page; those links open in a new tab.
+The web version runs the exercises in every included course (one AI Engineering asyncio timeout test can occasionally fail in browsers; Check again). Things that need a real computer, such as calling an AI API with your own key or exact Node event-loop behaviour, need the download below. Some sites refuse to be shown inside another page; those links open in a new tab.
 
 After your first visit it works offline: the app, the courses, and Python with any packages an exercise has used are cached in your browser. Updates arrive on your next visit after a release.
 
@@ -126,6 +129,27 @@ That's 66 lessons, 122 exercises with hidden tests, 138 quizzes and a project fo
 Notes, half and whole steps, scales and key signatures, intervals, triads, seventh chords and inversions, the number system, transposing for a singer or choir, the gospel 2-5-1, time signatures and the 12/8 feel, ear training, and working out a real song. It's taught from the keyboard, with examples from gospel and Afro styles.
 
 That's 16 lessons, 16 exercises, 52 quizzes and a keyboard project for every section. Each long video is cut into short clips at the creator's own chapter marks, with practice after each clip. The exercises are fill-in answers (`["D", "F#", "A"]`), and C# or Db both count.
+
+### Practical Security for Developers
+*`courses/security-for-developers/`: Python exercises*
+
+How attackers really get in, passwords and logins, access control, injection, cross-site scripting, safe files and commands, secrets, dependencies, safe defaults, logging, incidents and AI features. You harden one small shop app, then defend it in the capstone after an attack.
+
+That's 17 lessons, 28 exercises, 34 quizzes and a project for every section.
+
+### System Design That Works
+*`courses/system-design/`: Python exercises*
+
+Requirements and estimates, APIs, data modelling, indexes, double bookings, caching, replicas, retries, idempotency, rate limits, background jobs, AI calls, SLOs, sharding and design docs. One ticket-booking app grows a problem at a time, and every part you add has to earn its place.
+
+That's 17 lessons, 29 exercises, 34 quizzes and a project for every section.
+
+### Ship Software with AI Agents
+*`courses/coding-agents/`: Python exercises*
+
+Working safely with coding agents such as Claude Code, Codex and Grok Build: what to hand over, writing a brief, planning in slices, test-first work, debugging with evidence, reviewing a diff, small pull requests, secrets, prompt injection, cost and team rules. No agent? The projects have a path without one.
+
+That's 16 lessons, 20 exercises, 22 quizzes and a project for every section.
 
 More course packs will be available separately. Any pack drops into `courses/` the same way.
 

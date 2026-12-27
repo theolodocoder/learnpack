@@ -1,0 +1,303 @@
+{
+  "id": "sd-operate",
+  "title": "Run it, grow it, explain it",
+  "summary": "Set one reliability target, know when splitting the database is worth it, and defend a design on one page. Project: the capstone design.",
+  "status": "ready",
+  "lessons": [
+    {
+      "id": "sd-slos-logging",
+      "title": "Know when it is broken",
+      "duration": "45 min",
+      "videos": [
+        {
+          "youtube": "E3ReKuJ8ewA",
+          "title": "The Art of SLOs (Google Cloud Tech)",
+          "clips": [
+            {
+              "title": "SLIs, SLOs and error budgets",
+              "start": 21,
+              "end": 117,
+              "then": "sd-x-error-budget"
+            }
+          ]
+        }
+      ],
+      "body": {
+        "file": "lessons/sd-operate/sd-slos-logging.md"
+      },
+      "resources": [
+        {
+          "title": "Service Level Objectives (Google SRE book)",
+          "url": "https://sre.google/sre-book/service-level-objectives/"
+        },
+        {
+          "title": "Monitoring Distributed Systems (Google SRE book)",
+          "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+        },
+        {
+          "title": "Canonical log lines (Stripe)",
+          "url": "https://stripe.com/blog/canonical-log-lines"
+        }
+      ],
+      "practice": [
+        {
+          "id": "sd-x-summarize-logs",
+          "type": "code",
+          "title": "Percentiles and errors from log lines",
+          "prompt": {
+            "file": "practice/sd-x-summarize-logs/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sd-x-summarize-logs/starter.py"
+          },
+          "tests": {
+            "file": "practice/sd-x-summarize-logs/tests.py"
+          },
+          "solution": {
+            "file": "practice/sd-x-summarize-logs/solution.py"
+          }
+        },
+        {
+          "id": "sd-x-error-budget",
+          "type": "code",
+          "title": "Track an error budget",
+          "prompt": {
+            "file": "practice/sd-x-error-budget/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sd-x-error-budget/starter.py"
+          },
+          "tests": {
+            "file": "practice/sd-x-error-budget/tests.py"
+          },
+          "solution": {
+            "file": "practice/sd-x-error-budget/solution.py"
+          }
+        },
+        {
+          "id": "sd-q-cpu-alert",
+          "type": "quiz",
+          "question": "At 3 a.m. the CPU of one app server reaches 90%. Bookings succeed, and response times are normal. What should happen?",
+          "options": [
+            "Wake the engineer on call, since it may soon get worse",
+            "Record it, and have someone look at it in working hours",
+            "Restart the server automatically, to bring the CPU down",
+            "Raise the alert level to 95%, so that it stops appearing"
+          ],
+          "answer": 1,
+          "explanation": "No user is affected, so nobody needs to get up. High CPU is a possible cause and not a symptom. Waking people 'in case' is tempting, but it teaches them to ignore alerts, including the real one."
+        },
+        {
+          "id": "sd-q-budget-spent",
+          "type": "quiz",
+          "question": "Your SLO is 99.9% over 30 days. By day 15 the whole error budget is spent. A risky new feature is ready. What do you do?",
+          "options": [
+            "Ship it now, since the budget is already gone",
+            "Lower the SLO to 99%, so there is budget again",
+            "Hold the feature and fix reliability first",
+            "Ship it now, and stop counting until next month"
+          ],
+          "answer": 2,
+          "explanation": "The budget is an agreement made in advance: when it is spent, risky changes wait. Lowering the target can be right if users do not need 99.9%, but you decide that calmly, and not to make room for one release."
+        }
+      ]
+    },
+    {
+      "id": "sd-sharding",
+      "title": "Know when to split the database",
+      "duration": "50 min",
+      "videos": [
+        {
+          "youtube": "HoPzGAGNHhE",
+          "title": "Good and bad sharding keys (Ben Dicken)"
+        },
+        {
+          "youtube": "vccwdhfqIrI",
+          "title": "Optional: Consistent Hashing (Hello Interview)",
+          "clips": [
+            {
+              "title": "The problem and the ring",
+              "start": 0,
+              "end": 402,
+              "then": "sd-x-hash-ring"
+            }
+          ]
+        }
+      ],
+      "body": {
+        "file": "lessons/sd-operate/sd-sharding.md"
+      },
+      "resources": [
+        {
+          "title": "Sharding Postgres at Notion",
+          "url": "https://www.notion.com/blog/sharding-postgres-at-notion"
+        },
+        {
+          "title": "How Figma's databases team lived to tell the scale",
+          "url": "https://www.figma.com/blog/how-figmas-databases-team-lived-to-tell-the-scale/"
+        }
+      ],
+      "practice": [
+        {
+          "id": "sd-x-score-shard-key",
+          "type": "code",
+          "title": "Score a shard key",
+          "prompt": {
+            "file": "practice/sd-x-score-shard-key/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sd-x-score-shard-key/starter.py"
+          },
+          "tests": {
+            "file": "practice/sd-x-score-shard-key/tests.py"
+          },
+          "solution": {
+            "file": "practice/sd-x-score-shard-key/solution.py"
+          }
+        },
+        {
+          "id": "sd-x-rebalance",
+          "type": "code",
+          "title": "Add a server and move as little as possible",
+          "prompt": {
+            "file": "practice/sd-x-rebalance/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sd-x-rebalance/starter.py"
+          },
+          "tests": {
+            "file": "practice/sd-x-rebalance/tests.py"
+          },
+          "solution": {
+            "file": "practice/sd-x-rebalance/solution.py"
+          }
+        },
+        {
+          "id": "sd-q-shard-yet",
+          "type": "quiz",
+          "question": "Seatly has 300 GB of data and peaks at 2,000 writes a second on a mid-sized Postgres server that is getting busy. What is the best next step?",
+          "options": [
+            "Fix the heaviest queries, then test a bigger server",
+            "Shard by event now, before the data grows further",
+            "Add three replicas to share the writes between them",
+            "Move all the data to a database that shards itself"
+          ],
+          "answer": 0,
+          "explanation": "Both are far cheaper than sharding, and published benchmarks show larger single servers well above this rate. Sharding early is tempting because it seems to get harder later, but it costs joins, transactions and months of work now. Replicas do not share writes."
+        },
+        {
+          "id": "sd-q-shard-by-event",
+          "type": "quiz",
+          "question": "Seatly decides to shard bookings by event_id, so that selling a seat stays on one shard. What becomes slower?",
+          "options": [
+            "Selling a seat, which now needs a check on every shard",
+            "The list of buyers for one event, which must be joined",
+            "The seat list of an event, which is spread over the shards",
+            "The \"My bookings\" page, which has to ask every shard"
+          ],
+          "answer": 3,
+          "explanation": "A user's bookings are for many events, so they are on many shards. The common fix is a second copy arranged by user. Everything about one event stays on one shard, which is why this key was chosen."
+        },
+        {
+          "id": "sd-x-hash-ring",
+          "type": "code",
+          "title": "Optional: a consistent-hash ring",
+          "prompt": {
+            "file": "practice/sd-x-hash-ring/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sd-x-hash-ring/starter.py"
+          },
+          "tests": {
+            "file": "practice/sd-x-hash-ring/tests.py"
+          },
+          "solution": {
+            "file": "practice/sd-x-hash-ring/solution.py"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sd-design-doc",
+      "title": "Write the design down and defend it",
+      "duration": "40 min",
+      "body": {
+        "file": "lessons/sd-operate/sd-design-doc.md"
+      },
+      "resources": [
+        {
+          "title": "Design Docs at Google (Malte Ubl)",
+          "url": "https://www.industrialempathy.com/posts/design-docs-at-google/"
+        },
+        {
+          "title": "Documenting Architecture Decisions (Michael Nygard)",
+          "url": "https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions"
+        }
+      ],
+      "practice": [
+        {
+          "id": "sd-x-check-doc",
+          "type": "code",
+          "title": "Check that a design doc is complete",
+          "prompt": {
+            "file": "practice/sd-x-check-doc/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sd-x-check-doc/starter.py"
+          },
+          "tests": {
+            "file": "practice/sd-x-check-doc/tests.py"
+          },
+          "solution": {
+            "file": "practice/sd-x-check-doc/solution.py"
+          }
+        },
+        {
+          "id": "sd-q-real-tradeoff",
+          "type": "quiz",
+          "question": "Which sentence in a design doc states a real trade-off?",
+          "options": [
+            "Postgres, because it is reliable, popular and supported by our hosting",
+            "A cache in front of search, because performance is important to users",
+            "A jobs table over Kafka: simpler to run, but more load on our database",
+            "Microservices, because they are modern and let each team move faster"
+          ],
+          "answer": 2,
+          "explanation": "It names the alternative, the reason and the cost, so a reader can disagree with it. The Postgres sentence may be true, but it gives no alternative and nothing you lose, so there is nothing to discuss."
+        },
+        {
+          "id": "sd-q-real-non-goal",
+          "type": "quiz",
+          "question": "Seatly's doc for ticket payments needs a non-goal. Which one is useful?",
+          "options": [
+            "Automatic refunds: staff will keep handling them by hand",
+            "The system must not charge a customer more than once",
+            "The payment page must not take longer than two seconds",
+            "The new code must not contain any known security problems"
+          ],
+          "answer": 0,
+          "explanation": "A reader could reasonably expect automatic refunds, so saying that they are left out settles something. The others are goals written with the word 'not'. 'Must not charge twice' is important, and it belongs under goals."
+        }
+      ]
+    }
+  ],
+  "project": {
+    "id": "sd-project-capstone",
+    "title": "Capstone: design one full system",
+    "brief": {
+      "file": "projects/sd-operate.md"
+    },
+    "checklist": [
+      "Three features, at least two non-goals, and two measurable targets, one of them an SLO",
+      "An estimate that led to a decision",
+      "Main tables, the top three queries and their indexes",
+      "Endpoints, including one that is safe to repeat",
+      "A simple first version that works alone, and a named target for each added component",
+      "What users see when the database, the cache and one outside service fail",
+      "A rough monthly cost with a source for each price, and what breaks first at 10 times the traffic",
+      "Two rejected alternatives, each with a reason and what would change your mind",
+      "A runnable core for the riskiest part, with tests"
+    ],
+    "links": true
+  }
+}

@@ -1,0 +1,339 @@
+{
+  "id": "sec-input",
+  "title": "Untrusted input",
+  "summary": "Four flaws with one cause: input that gets treated as a command, a page, a path or an address.",
+  "status": "ready",
+  "lessons": [
+    {
+      "id": "sec-sql-injection",
+      "title": "SQL injection",
+      "duration": "45 min",
+      "videos": [],
+      "body": {
+        "file": "lessons/sec-input/sec-sql-injection.md"
+      },
+      "resources": [
+        {
+          "title": "OWASP: SQL Injection Prevention",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
+        },
+        {
+          "title": "PortSwigger: SQL injection",
+          "url": "https://portswigger.net/web-security/sql-injection"
+        }
+      ],
+      "practice": [
+        {
+          "id": "sec-x-find-user",
+          "type": "code",
+          "title": "Fix an injectable query",
+          "prompt": {
+            "file": "practice/sec-x-find-user/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sec-x-find-user/starter.py"
+          },
+          "tests": {
+            "file": "practice/sec-x-find-user/tests.py"
+          },
+          "solution": {
+            "file": "practice/sec-x-find-user/solution.py"
+          }
+        },
+        {
+          "id": "sec-x-sort-products",
+          "type": "code",
+          "title": "Sort safely",
+          "prompt": {
+            "file": "practice/sec-x-sort-products/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sec-x-sort-products/starter.py"
+          },
+          "tests": {
+            "file": "practice/sec-x-sort-products/tests.py"
+          },
+          "solution": {
+            "file": "practice/sec-x-sort-products/solution.py"
+          }
+        },
+        {
+          "id": "sec-q-which-line",
+          "type": "quiz",
+          "question": "`city` comes from the address bar. Which line can be injected?",
+          "options": [
+            "`db.execute(\"SELECT * FROM shops WHERE city = ?\", (city,))`",
+            "`db.execute(\"SELECT * FROM shops WHERE city = '%s'\" % city)`",
+            "`db.execute(\"SELECT * FROM shops WHERE city LIKE ?\", (city + \"%\",))`",
+            "`db.execute(f\"SELECT * FROM shops ORDER BY {SORTS['name']}\")`"
+          ],
+          "answer": 1,
+          "explanation": "The `%` operator pastes `city` into the text before the database sees it. The `LIKE` line builds a value and still sends it separately. The f-string looks alarming, but only a value that you wrote in `SORTS` can reach it."
+        },
+        {
+          "id": "sec-q-strip-quotes",
+          "type": "quiz",
+          "question": "A colleague fixes an injection by removing every apostrophe from the input. What do you tell them?",
+          "options": [
+            "It works, as long as double quotes and semicolons are removed as well",
+            "It's safe but slow, so do it in the database instead",
+            "It breaks names like O'Brien, but the query is now safe",
+            "It breaks names like O'Brien, and numbers can still be injected"
+          ],
+          "answer": 3,
+          "explanation": "Where a value has no quotes around it, such as `WHERE id = 5`, an attacker doesn't need one: `5 OR 1=1` is enough. So this damages real data and leaves holes. A placeholder solves both."
+        }
+      ]
+    },
+    {
+      "id": "sec-xss",
+      "title": "Cross-site scripting (XSS)",
+      "duration": "40 min",
+      "videos": [
+        {
+          "youtube": "EoaDgUgS6QA",
+          "title": "Cross-Site Scripting (XSS) Explained (PwnFunction)"
+        }
+      ],
+      "body": {
+        "file": "lessons/sec-input/sec-xss.md"
+      },
+      "resources": [
+        {
+          "title": "OWASP: XSS Prevention",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html"
+        },
+        {
+          "title": "Python: html",
+          "url": "https://docs.python.org/3/library/html.html"
+        }
+      ],
+      "practice": [
+        {
+          "id": "sec-x-render-comment",
+          "type": "code",
+          "title": "Show a review without running it",
+          "prompt": {
+            "file": "practice/sec-x-render-comment/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sec-x-render-comment/starter.py"
+          },
+          "tests": {
+            "file": "practice/sec-x-render-comment/tests.py"
+          },
+          "solution": {
+            "file": "practice/sec-x-render-comment/solution.py"
+          }
+        },
+        {
+          "id": "sec-q-clean-on-save",
+          "type": "quiz",
+          "question": "Reviews are cleaned when they're saved. Why should the page still encode them when it shows them?",
+          "options": [
+            "Data also arrives by other routes, and each place needs its own encoding",
+            "Browsers ignore cleaning that was done before the page was requested",
+            "Cleaning on save is too slow to trust on a busy site",
+            "Encoding on display makes the page load faster for readers"
+          ],
+          "answer": 0,
+          "explanation": "An import, an admin tool or an older version of the app may have saved text that nobody cleaned. And the right encoding depends on where the value lands: HTML, an attribute or a URL. Only the code that displays it knows that."
+        },
+        {
+          "id": "sec-q-escape-hatch",
+          "type": "quiz",
+          "question": "You review a Django template that shows a customer's profile. Which line needs a closer look?",
+          "options": [
+            "`<p>{{ customer.name }}</p>`",
+            "`<p>{{ customer.bio|truncatewords:30 }}</p>`",
+            "`<p>{{ customer.bio|safe }}</p>`",
+            "`<p title=\"{{ customer.city }}\">Info</p>`"
+          ],
+          "answer": 2,
+          "explanation": "Despite its name, `safe` switches escaping off: it tells Django that the text is already safe. The other three are escaped by default, including the one inside a quoted attribute."
+        }
+      ]
+    },
+    {
+      "id": "sec-files-commands",
+      "title": "Files, commands and unsafe loading",
+      "duration": "45 min",
+      "videos": [
+        {
+          "youtube": "NQwUDLMOrHo",
+          "title": "What is directory traversal? (PortSwigger)"
+        }
+      ],
+      "body": {
+        "file": "lessons/sec-input/sec-files-commands.md"
+      },
+      "resources": [
+        {
+          "title": "OWASP: OS Command Injection Defense",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/OS_Command_Injection_Defense_Cheat_Sheet.html"
+        },
+        {
+          "title": "PortSwigger: Path traversal",
+          "url": "https://portswigger.net/web-security/file-path-traversal"
+        },
+        {
+          "title": "Python: pickle and its warning",
+          "url": "https://docs.python.org/3/library/pickle.html"
+        }
+      ],
+      "practice": [
+        {
+          "id": "sec-x-safe-path",
+          "type": "code",
+          "title": "Stay inside the folder",
+          "prompt": {
+            "file": "practice/sec-x-safe-path/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sec-x-safe-path/starter.py"
+          },
+          "tests": {
+            "file": "practice/sec-x-safe-path/tests.py"
+          },
+          "solution": {
+            "file": "practice/sec-x-safe-path/solution.py"
+          }
+        },
+        {
+          "id": "sec-x-thumb-args",
+          "type": "code",
+          "title": "Build a safe command",
+          "prompt": {
+            "file": "practice/sec-x-thumb-args/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sec-x-thumb-args/starter.py"
+          },
+          "tests": {
+            "file": "practice/sec-x-thumb-args/tests.py"
+          },
+          "solution": {
+            "file": "practice/sec-x-thumb-args/solution.py"
+          }
+        },
+        {
+          "id": "sec-q-startswith",
+          "type": "quiz",
+          "question": "This check guards downloads: resolve the full path, then test `str(path).startswith(\"/srv/uploads\")`. What gets through?",
+          "options": [
+            "`/etc/passwd`",
+            "`/srv/uploads-private/pay.csv`",
+            "`/srv/config.txt`",
+            "`/srv/uploads/../config.txt`"
+          ],
+          "answer": 1,
+          "explanation": "As text, `/srv/uploads-private` starts with `/srv/uploads`, though it's another folder. Compare folders instead, for example with `path.parents`. The option with `..` was already resolved to `/srv/config.txt`, so the check refuses it."
+        },
+        {
+          "id": "sec-q-loader",
+          "type": "quiz",
+          "question": "Users can upload a saved shopping list and load it again later. How should your server read the file?",
+          "options": [
+            "`pickle.loads`, after a virus scan",
+            "`eval`, with builtins removed",
+            "`pickle.loads`, for logged-in users",
+            "`json.loads`, then check its shape"
+          ],
+          "answer": 3,
+          "explanation": "JSON holds only data, so the worst case is a wrong shape, which you check. A pickle can run code while it loads, and neither a scan nor a login changes that. Stripped-down `eval` has been escaped many times."
+        }
+      ]
+    },
+    {
+      "id": "sec-ssrf",
+      "title": "SSRF: when your server fetches a URL",
+      "duration": "40 min",
+      "videos": [
+        {
+          "youtube": "3dKavgfL2pA",
+          "title": "SSRF in 100 seconds (Intigriti)"
+        }
+      ],
+      "body": {
+        "file": "lessons/sec-input/sec-ssrf.md"
+      },
+      "resources": [
+        {
+          "title": "OWASP: SSRF Prevention",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html"
+        },
+        {
+          "title": "PortSwigger: SSRF",
+          "url": "https://portswigger.net/web-security/ssrf"
+        },
+        {
+          "title": "Python: ipaddress",
+          "url": "https://docs.python.org/3/library/ipaddress.html"
+        }
+      ],
+      "practice": [
+        {
+          "id": "sec-x-check-url",
+          "type": "code",
+          "title": "Check a URL before your server fetches it",
+          "prompt": {
+            "file": "practice/sec-x-check-url/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sec-x-check-url/starter.py"
+          },
+          "tests": {
+            "file": "practice/sec-x-check-url/tests.py"
+          },
+          "solution": {
+            "file": "practice/sec-x-check-url/solution.py"
+          }
+        },
+        {
+          "id": "sec-q-which-features",
+          "type": "quiz",
+          "question": "Kasuwa has link previews, customer webhooks, and PDF export of pages that users write. Which of them need SSRF checks?",
+          "options": [
+            "Only link previews, since the user types the URL there",
+            "Previews and webhooks, since a PDF is made locally on the server",
+            "All three, since users influence what the server fetches",
+            "Only webhooks, since they send data out"
+          ],
+          "answer": 2,
+          "explanation": "The PDF export is the one people miss: a user's page can contain an image with an internal address, and the PDF tool loads it from your server. The question is always whether a user influences an address, wherever that address sits."
+        },
+        {
+          "id": "sec-q-redirect",
+          "type": "quiz",
+          "question": "Your check approves `https://partner.example/feed`. The log then shows your server reading `http://10.0.0.5/admin`. What's the most likely cause?",
+          "options": [
+            "The client followed a redirect that nobody checked",
+            "The partner's entry in the host list was missing a final slash",
+            "The partner's TLS certificate had expired",
+            "The check compared the hostname in lower case"
+          ],
+          "answer": 0,
+          "explanation": "The partner's server answered with \"go to `http://10.0.0.5/admin`\", and the client obeyed. The check saw only the first URL. Turn redirects off, or run the whole check on every new address."
+        }
+      ]
+    }
+  ],
+  "project": {
+    "id": "sec-project-break-fix",
+    "title": "Break it, fix it",
+    "brief": {
+      "file": "projects/sec-input.md"
+    },
+    "checklist": [
+      "Both supplied files are in a repo, and `test_normal.py` passes before any change",
+      "A test proves the search flaw, and a placeholder fixes it",
+      "A test proves the page flaw, covering title, body and link",
+      "A test proves the upload flaw, and the fix compares folders",
+      "Tests prove the import flaw for a raw address and for a listed host with a private address",
+      "Every attack test fails on the original `notes.py`",
+      "`test_normal.py` passes, unchanged, after all fixes",
+      "`FINDINGS.md` has one line per flaw: where, what an attacker gets, what changed"
+    ],
+    "links": true
+  }
+}

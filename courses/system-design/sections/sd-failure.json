@@ -1,0 +1,284 @@
+{
+  "id": "sd-failure",
+  "title": "Survive failure",
+  "summary": "Timeouts, careful retries, requests that are safe to repeat, and limits that keep the service up. Project: a checkout that never charges twice.",
+  "status": "ready",
+  "lessons": [
+    {
+      "id": "sd-timeouts-retries",
+      "title": "Time out, then retry carefully",
+      "duration": "45 min",
+      "videos": [
+        {
+          "youtube": "NByH-cau97A",
+          "title": "Retry Strategies: Exponential Backoff & Jitter Explained (CodeLucky)",
+          "clips": [
+            {
+              "title": "Why retries need backoff and jitter",
+              "start": 28,
+              "end": 214,
+              "then": "sd-x-retry"
+            }
+          ]
+        }
+      ],
+      "body": {
+        "file": "lessons/sd-failure/sd-timeouts-retries.md"
+      },
+      "resources": [
+        {
+          "title": "Timeouts, retries and backoff with jitter (AWS)",
+          "url": "https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter"
+        },
+        {
+          "title": "Exponential Backoff and Jitter (AWS)",
+          "url": "https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/"
+        }
+      ],
+      "practice": [
+        {
+          "id": "sd-x-retry",
+          "type": "code",
+          "title": "Retry with backoff, jitter and a deadline",
+          "prompt": {
+            "file": "practice/sd-x-retry/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sd-x-retry/starter.py"
+          },
+          "tests": {
+            "file": "practice/sd-x-retry/tests.py"
+          },
+          "solution": {
+            "file": "practice/sd-x-retry/solution.py"
+          }
+        },
+        {
+          "id": "sd-x-retry-budget",
+          "type": "code",
+          "title": "Put a budget on retries",
+          "prompt": {
+            "file": "practice/sd-x-retry-budget/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sd-x-retry-budget/starter.py"
+          },
+          "tests": {
+            "file": "practice/sd-x-retry-budget/tests.py"
+          },
+          "solution": {
+            "file": "practice/sd-x-retry-budget/solution.py"
+          }
+        },
+        {
+          "id": "sd-q-payment-timeout",
+          "type": "quiz",
+          "question": "A call to charge a card times out. The provider supports idempotency keys. What is the safest next step?",
+          "options": [
+            "Tell the customer that the payment has failed",
+            "Retry a few times with a new idempotency key",
+            "Mark the booking as paid and check it tomorrow",
+            "Retry a few times with the same idempotency key"
+          ],
+          "answer": 3,
+          "explanation": "A timeout means that you do not know whether the card was charged. The same key lets the provider return the first result, so a retry is safe. A new key for each try looks like a new payment and can charge twice. Saying 'failed' may be false, and the customer may pay again."
+        },
+        {
+          "id": "sd-q-retry-product",
+          "type": "quiz",
+          "question": "An SDK makes one call and up to two retries. You wrap it in your own loop of three tries. How many calls can one request make when the service is down?",
+          "options": [
+            "Nine",
+            "Three",
+            "Five",
+            "Six"
+          ],
+          "answer": 0,
+          "explanation": "Each of your three tries makes up to three calls, so they multiply: 3 × 3 = 9. Adding them gives 5 or 6, which is the usual mistake. Turn off one of the two."
+        }
+      ]
+    },
+    {
+      "id": "sd-idempotency",
+      "title": "Make repeats harmless",
+      "duration": "45 min",
+      "body": {
+        "file": "lessons/sd-failure/sd-idempotency.md"
+      },
+      "resources": [
+        {
+          "title": "Designing APIs with idempotency (Stripe)",
+          "url": "https://stripe.com/blog/idempotency"
+        },
+        {
+          "title": "Stripe API: idempotent requests",
+          "url": "https://docs.stripe.com/api/idempotent_requests"
+        }
+      ],
+      "practice": [
+        {
+          "id": "sd-x-idempotent-booking",
+          "type": "code",
+          "title": "Make \"create booking\" safe to repeat",
+          "prompt": {
+            "file": "practice/sd-x-idempotent-booking/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sd-x-idempotent-booking/starter.py"
+          },
+          "tests": {
+            "file": "practice/sd-x-idempotent-booking/tests.py"
+          },
+          "solution": {
+            "file": "practice/sd-x-idempotent-booking/solution.py"
+          }
+        },
+        {
+          "id": "sd-q-hash-as-key",
+          "type": "quiz",
+          "question": "A colleague wants to use a hash of the request body as the idempotency key, so that clients need no changes. What is the problem?",
+          "options": [
+            "Two identical requests may both be intended by the client",
+            "Hashes are too slow to calculate for every booking that comes in",
+            "Two different requests will often produce the same hash by chance",
+            "The server cannot store a hash in a column that must be unique"
+          ],
+          "answer": 0,
+          "explanation": "Someone who buys one ticket and then one more sends the same body twice and wants two. Only the client knows whether it is a retry, so it must create the key. Accidental collisions are the tempting answer, but with a modern hash they are not a practical concern."
+        },
+        {
+          "id": "sd-q-safe-methods",
+          "type": "quiz",
+          "question": "A proxy may repeat requests when a connection drops. Which call needs an idempotency key from the client?",
+          "options": [
+            "GET /events/42, which reads one event",
+            "PUT /events/42, which replaces an event",
+            "DELETE /bookings/9, which cancels a booking",
+            "POST /bookings, which creates a new booking"
+          ],
+          "answer": 3,
+          "explanation": "GET, PUT and DELETE are defined so that repeating them has the same effect as doing them once. POST has no such promise, so two calls can create two bookings. DELETE is tempting because it changes data, but a cancelled booking stays cancelled."
+        }
+      ]
+    },
+    {
+      "id": "sd-limits-shedding",
+      "title": "Limit and shed load",
+      "duration": "40 min",
+      "videos": [
+        {
+          "youtube": "YXkOdWBwqaA",
+          "title": "Rate Limiter System Design (ByteByteGo)",
+          "clips": [
+            {
+              "title": "The token bucket",
+              "start": 186,
+              "end": 266,
+              "then": "sd-x-token-bucket"
+            },
+            {
+              "title": "Sharing the count between servers",
+              "start": 342,
+              "end": 424,
+              "then": "sd-q-limiter-down"
+            }
+          ]
+        }
+      ],
+      "body": {
+        "file": "lessons/sd-failure/sd-limits-shedding.md"
+      },
+      "resources": [
+        {
+          "title": "Scaling your API with rate limiters (Stripe)",
+          "url": "https://stripe.com/blog/rate-limiters"
+        },
+        {
+          "title": "Using load shedding to avoid overload (AWS)",
+          "url": "https://builder.aws.com/content/3Eun1EEyX6p2e3VYNyRLSJzLuMV/using-load-shedding-to-avoid-overload"
+        }
+      ],
+      "practice": [
+        {
+          "id": "sd-x-token-bucket",
+          "type": "code",
+          "title": "Rate limit with a token bucket",
+          "prompt": {
+            "file": "practice/sd-x-token-bucket/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sd-x-token-bucket/starter.py"
+          },
+          "tests": {
+            "file": "practice/sd-x-token-bucket/tests.py"
+          },
+          "solution": {
+            "file": "practice/sd-x-token-bucket/solution.py"
+          }
+        },
+        {
+          "id": "sd-x-admit",
+          "type": "code",
+          "title": "Choose what to drop when overloaded",
+          "prompt": {
+            "file": "practice/sd-x-admit/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sd-x-admit/starter.py"
+          },
+          "tests": {
+            "file": "practice/sd-x-admit/tests.py"
+          },
+          "solution": {
+            "file": "practice/sd-x-admit/solution.py"
+          }
+        },
+        {
+          "id": "sd-q-limiter-down",
+          "type": "quiz",
+          "question": "The Redis server behind your rate limits goes down. Your limits cover the public event API and login attempts. What should happen?",
+          "options": [
+            "Refuse every request to both until Redis is back up again",
+            "Let API requests through, but keep a local limit on logins",
+            "Let every request to both through until Redis is back up again",
+            "Let logins through, but refuse requests to the public event API"
+          ],
+          "answer": 1,
+          "explanation": "For the event API, a broken limiter should not become an outage, so fail open. For logins, the limit stops password guessing, so letting everything through invites an attack. One answer for both is simpler, but the two limits protect different things."
+        },
+        {
+          "id": "sd-q-what-to-drop",
+          "type": "quiz",
+          "question": "Seatly is overloaded, and you can serve two thirds of the requests. What do you drop first?",
+          "options": [
+            "Checkout and payment requests",
+            "Whichever requests arrived last",
+            "Analytics and report exports",
+            "The requests that take the longest"
+          ],
+          "answer": 2,
+          "explanation": "Drop the work that people will miss least, so that buying still works. 'Whichever arrived last' sounds fair, but it drops payments and analytics equally. Slow requests may be the important ones: checkout often waits for a payment provider."
+        }
+      ]
+    }
+  ],
+  "project": {
+    "id": "sd-project-checkout",
+    "title": "A checkout that survives a bad day",
+    "brief": {
+      "file": "projects/sd-failure.md"
+    },
+    "checklist": [
+      "Seat held as pending in a short transaction before the provider is called",
+      "No transaction is open during a call to the provider",
+      "The same key is sent on every try",
+      "Timeouts and server errors are retried with backoff and jitter, at most 3 tries and 10 seconds",
+      "A declined card is not retried and frees the seat",
+      "An unclear payment stays pending and keeps the seat",
+      "check_checkout.py passes all 1,000 runs",
+      "The check fails when you use a new key for each try",
+      "A tested limit of 5 checkouts per user per minute"
+    ],
+    "links": true
+  }
+}

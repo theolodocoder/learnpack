@@ -1,0 +1,272 @@
+{
+  "id": "sd-start-simple",
+  "title": "Start simple",
+  "summary": "Turn a vague idea into features, measurable targets, a quick estimate and a clean API. Project: Seatly v1 on one page.",
+  "status": "ready",
+  "lessons": [
+    {
+      "id": "sd-first-design",
+      "title": "Turn a vague idea into a first design",
+      "duration": "30 min",
+      "videos": [
+        {
+          "youtube": "i7twT3x5yv8",
+          "title": "System Design Interview: A Step-By-Step Guide (ByteByteGo)",
+          "clips": [
+            {
+              "title": "Agree on scope, then define the API",
+              "start": 96,
+              "end": 285,
+              "then": "sd-x-review-requirements"
+            }
+          ]
+        }
+      ],
+      "body": {
+        "file": "lessons/sd-start-simple/sd-first-design.md"
+      },
+      "resources": [
+        {
+          "title": "Delivery framework (Hello Interview)",
+          "url": "https://www.hellointerview.com/learn/system-design/in-a-hurry/delivery"
+        },
+        {
+          "title": "Monolith First (Martin Fowler)",
+          "url": "https://martinfowler.com/bliki/MonolithFirst.html"
+        }
+      ],
+      "practice": [
+        {
+          "id": "sd-q-first-architecture",
+          "type": "quiz",
+          "question": "Two developers are building Seatly's first version and expect 5,000 users in the first year. Which design should they start with?",
+          "options": [
+            "Separate services for events, seats, bookings and users",
+            "One application, with a cache and a message queue ready for growth",
+            "One application and one relational database on managed hosting",
+            "One application, with the database already split by city"
+          ],
+          "answer": 2,
+          "explanation": "One app and one database handles 5,000 users easily, and two people can run it. Separate services cost time to deploy and connect, and the right boundaries are not visible yet. The cache and queue sound careful, but no target fails without them today, so they only add work."
+        },
+        {
+          "id": "sd-x-review-requirements",
+          "type": "code",
+          "title": "Find the targets nobody can test",
+          "prompt": {
+            "file": "practice/sd-x-review-requirements/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sd-x-review-requirements/starter.py"
+          },
+          "tests": {
+            "file": "practice/sd-x-review-requirements/tests.py"
+          },
+          "solution": {
+            "file": "practice/sd-x-review-requirements/solution.py"
+          }
+        },
+        {
+          "id": "sd-q-testable-target",
+          "type": "quiz",
+          "question": "Which of these targets could you turn into a pass-or-fail check?",
+          "options": [
+            "95% of searches answer in under 500 ms, measured at the server",
+            "Search feels instant for users on a normal phone connection",
+            "Search is highly available and scales with the number of events",
+            "Search performance is at least as good as our main competitors"
+          ],
+          "answer": 0,
+          "explanation": "It has a metric, a number and a unit, so a dashboard can say yes or no. The competitor target sounds measurable, but it gives no number and depends on systems you cannot measure."
+        }
+      ]
+    },
+    {
+      "id": "sd-estimation",
+      "title": "Do the maths that changes the decision",
+      "duration": "35 min",
+      "videos": [
+        {
+          "youtube": "UC5xf8FbdJc",
+          "title": "Back-Of-The-Envelope Estimation (ByteByteGo): use the method, not its 2022 numbers",
+          "clips": [
+            {
+              "title": "Estimating requests per second",
+              "start": 69,
+              "end": 284,
+              "then": "sd-x-estimate"
+            },
+            {
+              "title": "Estimating storage",
+              "start": 347,
+              "end": 504,
+              "then": "sd-q-missing-number"
+            }
+          ]
+        }
+      ],
+      "body": {
+        "file": "lessons/sd-start-simple/sd-estimation.md"
+      },
+      "resources": [
+        {
+          "title": "napkin-math: numbers for estimates",
+          "url": "https://github.com/sirupsen/napkin-math"
+        },
+        {
+          "title": "PostgresBench (ClickHouse, a vendor)",
+          "url": "https://clickhouse.com/blog/postgresbench"
+        }
+      ],
+      "practice": [
+        {
+          "id": "sd-x-estimate",
+          "type": "code",
+          "title": "Estimate load and storage",
+          "prompt": {
+            "file": "practice/sd-x-estimate/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sd-x-estimate/starter.py"
+          },
+          "tests": {
+            "file": "practice/sd-x-estimate/tests.py"
+          },
+          "solution": {
+            "file": "practice/sd-x-estimate/solution.py"
+          }
+        },
+        {
+          "id": "sd-x-fits-one-node",
+          "type": "code",
+          "title": "Is one database machine enough?",
+          "prompt": {
+            "file": "practice/sd-x-fits-one-node/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sd-x-fits-one-node/starter.py"
+          },
+          "tests": {
+            "file": "practice/sd-x-fits-one-node/tests.py"
+          },
+          "solution": {
+            "file": "practice/sd-x-fits-one-node/solution.py"
+          }
+        },
+        {
+          "id": "sd-q-million-a-day",
+          "type": "quiz",
+          "question": "Seatly expects 1 million requests a day with a peak 10 times the average. A benchmark of a similar small Postgres server reached 2,700 write transactions a second. What do you plan?",
+          "options": [
+            "A small cluster, since a million requests a day is beyond one server",
+            "Two database servers, with half of the users stored on each of them",
+            "A cache in front, since the database would be close to its limit",
+            "One database server, since the peak is about 120 a second"
+          ],
+          "answer": 3,
+          "explanation": "1,000,000 / 86,400 is about 12 a second, and ten times that is about 120. That is under 5% of the measured figure, even if every request were a write. The daily total sounds large, which is why you convert to seconds first."
+        },
+        {
+          "id": "sd-q-missing-number",
+          "type": "quiz",
+          "question": "You are deciding whether event posters can live in the database. You know there are 1,000 uploads a day, kept for five years. Which missing number matters most?",
+          "options": [
+            "The average number of users per day",
+            "The average size of one poster file",
+            "The peak number of uploads per second",
+            "The number of posters for each event"
+          ],
+          "answer": 1,
+          "explanation": "Storage is count × size × time. At 50 KB each you get about 90 GB, and at 5 MB about 9,000 GB, so the size decides the design. The peak upload rate is tempting, but 1,000 a day is slow at any realistic peak."
+        }
+      ]
+    },
+    {
+      "id": "sd-api-design",
+      "title": "Design an API people can use safely",
+      "duration": "40 min",
+      "videos": [
+        {
+          "youtube": "AMszC3yAbbw",
+          "title": "API Pagination - Why OFFSET Breaks and Cursors Don't (LearnThatStack)"
+        }
+      ],
+      "body": {
+        "file": "lessons/sd-start-simple/sd-api-design.md"
+      },
+      "resources": [
+        {
+          "title": "We need tool support for keyset pagination",
+          "url": "https://use-the-index-luke.com/no-offset"
+        },
+        {
+          "title": "Stripe API: pagination",
+          "url": "https://docs.stripe.com/api/pagination"
+        }
+      ],
+      "practice": [
+        {
+          "id": "sd-x-cursor-paging",
+          "type": "code",
+          "title": "Page through events without gaps",
+          "prompt": {
+            "file": "practice/sd-x-cursor-paging/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sd-x-cursor-paging/starter.py"
+          },
+          "tests": {
+            "file": "practice/sd-x-cursor-paging/tests.py"
+          },
+          "solution": {
+            "file": "practice/sd-x-cursor-paging/solution.py"
+          }
+        },
+        {
+          "id": "sd-q-paging-choice",
+          "type": "quiz",
+          "question": "Seatly needs paging in two places: the app's endless event list, and an internal table of 300 organisers where staff jump to page 7. What do you use?",
+          "options": [
+            "A cursor for the event list, and OFFSET for the staff table",
+            "OFFSET for both, since one method is easier to maintain",
+            "A cursor for both, since OFFSET always gives wrong pages",
+            "OFFSET for the event list, and a cursor for the staff table"
+          ],
+          "answer": 0,
+          "explanation": "The event list is long and changes while people read, which is where OFFSET repeats and skips rows. The staff table is small, and a cursor cannot jump to page 7. Using a cursor for both sounds safer, but it takes away the feature that staff need."
+        },
+        {
+          "id": "sd-q-sold-out-status",
+          "type": "quiz",
+          "question": "A visitor books seat A1, but somebody else took it a second earlier. What should POST /bookings return?",
+          "options": [
+            "500 with the database's error message",
+            "200 with a body that says success: false",
+            "409 with a code such as seat_taken",
+            "400 with a list of the invalid fields"
+          ],
+          "answer": 2,
+          "explanation": "409 means that the request conflicts with the current state, so the app can offer another seat. 400 is tempting because it is also a 4xx, but the request itself was correct. 500 would trigger alerts and automatic retries, and 200 hides the failure from every tool that reads status codes."
+        }
+      ]
+    }
+  ],
+  "project": {
+    "id": "sd-project-one-page",
+    "title": "Seatly v1 on one page",
+    "brief": {
+      "file": "projects/sd-start-simple.md"
+    },
+    "checklist": [
+      "Three features and at least two things you are not building",
+      "Two to four targets, each with a metric, a number and a unit",
+      "Average and peak requests per second, with the peak factor labelled as an assumption",
+      "Storage after five years, and a decision that follows from the estimate",
+      "Entities listed with their main fields",
+      "Five endpoints, each with its most important error",
+      "Booking takes the user from the login token and the price from the database",
+      "A two-box diagram, and the whole design fits on one page"
+    ],
+    "links": true
+  }
+}

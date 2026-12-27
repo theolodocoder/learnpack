@@ -1,0 +1,374 @@
+{
+  "id": "sec-identity",
+  "title": "Identity and access",
+  "summary": "Store passwords, run logins and sessions, and make sure each user reaches only their own data.",
+  "status": "ready",
+  "lessons": [
+    {
+      "id": "sec-passwords",
+      "title": "Store passwords so a leak hurts less",
+      "duration": "45 min",
+      "videos": [
+        {
+          "youtube": "8ZtInClXe1Q",
+          "title": "How NOT to Store Passwords! (Computerphile)"
+        }
+      ],
+      "body": {
+        "file": "lessons/sec-identity/sec-passwords.md"
+      },
+      "resources": [
+        {
+          "title": "OWASP: Password Storage",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html"
+        },
+        {
+          "title": "Python: hmac",
+          "url": "https://docs.python.org/3/library/hmac.html"
+        }
+      ],
+      "practice": [
+        {
+          "id": "sec-x-hash-password",
+          "type": "code",
+          "title": "Hash and check passwords",
+          "prompt": {
+            "file": "practice/sec-x-hash-password/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sec-x-hash-password/starter.py"
+          },
+          "tests": {
+            "file": "practice/sec-x-hash-password/tests.py"
+          },
+          "solution": {
+            "file": "practice/sec-x-hash-password/solution.py"
+          }
+        },
+        {
+          "id": "sec-x-needs-rehash",
+          "type": "code",
+          "title": "Spot records that need a stronger hash",
+          "prompt": {
+            "file": "practice/sec-x-needs-rehash/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sec-x-needs-rehash/starter.py"
+          },
+          "tests": {
+            "file": "practice/sec-x-needs-rehash/tests.py"
+          },
+          "solution": {
+            "file": "practice/sec-x-needs-rehash/solution.py"
+          }
+        },
+        {
+          "id": "sec-q-same-hash",
+          "type": "quiz",
+          "question": "You review an old user table. Two people have exactly the same password hash. What does that tell you?",
+          "options": [
+            "The hash function is broken and gives the same output at random",
+            "They share a password, and the hashes aren't salted per user",
+            "The passwords are encrypted with one shared key",
+            "One account was copied from the other by mistake"
+          ],
+          "answer": 1,
+          "explanation": "With a new random salt per user, equal passwords give different hashes. Equal hashes mean that cracking one opens both. A collision by chance in a normal hash function is so unlikely that you can rule it out."
+        },
+        {
+          "id": "sec-q-fast-hash",
+          "type": "quiz",
+          "question": "A colleague wants to replace Argon2id with SHA-256 for passwords because logins would be 200 ms faster. What do you say?",
+          "options": [
+            "Switch, since SHA-256 is newer and has no known breaks",
+            "Switch, but run SHA-256 twice to make up for the higher speed",
+            "Keep Argon2id, since SHA-256 output can be decrypted",
+            "Keep Argon2id, since the speed would help an attacker guess"
+          ],
+          "answer": 3,
+          "explanation": "The slowness is the protection: each guess on a stolen table costs the attacker as much as a login costs you. SHA-256 is a sound hash and can't be decrypted. Its speed is the problem, and running it twice barely changes that."
+        }
+      ]
+    },
+    {
+      "id": "sec-logins",
+      "title": "Logins that survive guessing and phishing",
+      "duration": "45 min",
+      "videos": [
+        {
+          "youtube": "2xdV-xut7EQ",
+          "title": "Understand passkeys in 4 minutes (Chrome for Developers)"
+        }
+      ],
+      "body": {
+        "file": "lessons/sec-identity/sec-logins.md"
+      },
+      "resources": [
+        {
+          "title": "NIST SP 800-63B-4",
+          "url": "https://pages.nist.gov/800-63-4/sp800-63b.html"
+        },
+        {
+          "title": "passkeys.dev: What are passkeys?",
+          "url": "https://passkeys.dev/docs/intro/what-are-passkeys/"
+        },
+        {
+          "title": "OWASP: Authentication",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html"
+        }
+      ],
+      "practice": [
+        {
+          "id": "sec-x-password-rules",
+          "type": "code",
+          "title": "Check a new password the modern way",
+          "prompt": {
+            "file": "practice/sec-x-password-rules/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sec-x-password-rules/starter.py"
+          },
+          "tests": {
+            "file": "practice/sec-x-password-rules/tests.py"
+          },
+          "solution": {
+            "file": "practice/sec-x-password-rules/solution.py"
+          }
+        },
+        {
+          "id": "sec-x-throttle",
+          "type": "code",
+          "title": "Slow down password guessing",
+          "prompt": {
+            "file": "practice/sec-x-throttle/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sec-x-throttle/starter.py"
+          },
+          "tests": {
+            "file": "practice/sec-x-throttle/tests.py"
+          },
+          "solution": {
+            "file": "practice/sec-x-throttle/solution.py"
+          }
+        },
+        {
+          "id": "sec-q-code-by-phone",
+          "type": "quiz",
+          "question": "\"IT support\" calls you about a problem with your account and asks for the six-digit code that just arrived. What do you do?",
+          "options": [
+            "Hang up, then call IT on the number you know",
+            "Read out the code, since it expires in a minute anyway",
+            "Ask for their name and employee number first, then read it out",
+            "Give them the first three digits to check who they are"
+          ],
+          "answer": 0,
+          "explanation": "The code arrived because someone is logging in as you right now, with your password. One minute is plenty for them. An employee number proves nothing, since a prepared caller will have one. Reporting it lets IT warn others and reset your password."
+        },
+        {
+          "id": "sec-q-perfect-fake",
+          "type": "quiz",
+          "question": "A fake login page looks exactly like yours, and a user is completely fooled. Which second factor still protects the account?",
+          "options": [
+            "A code from an app, because it changes every thirty seconds",
+            "An SMS code, because it goes to the user's own phone",
+            "A passkey, because it's tied to the real site's address",
+            "A push message, because the user must tap to approve"
+          ],
+          "answer": 2,
+          "explanation": "The browser won't use a passkey on the wrong address, whatever the user believes. The other three can all be passed on: the fake page sends the code to the real site within seconds, or triggers the push message that the fooled user approves."
+        }
+      ]
+    },
+    {
+      "id": "sec-sessions",
+      "title": "Sessions and tokens",
+      "duration": "45 min",
+      "videos": [],
+      "body": {
+        "file": "lessons/sec-identity/sec-sessions.md"
+      },
+      "resources": [
+        {
+          "title": "OWASP: Session Management",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
+        },
+        {
+          "title": "OWASP: CSRF Prevention",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html"
+        },
+        {
+          "title": "RFC 8725: JWT best practices",
+          "url": "https://datatracker.ietf.org/doc/html/rfc8725"
+        }
+      ],
+      "practice": [
+        {
+          "id": "sec-x-sessions",
+          "type": "code",
+          "title": "Sessions that end when they should",
+          "prompt": {
+            "file": "practice/sec-x-sessions/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sec-x-sessions/starter.py"
+          },
+          "tests": {
+            "file": "practice/sec-x-sessions/tests.py"
+          },
+          "solution": {
+            "file": "practice/sec-x-sessions/solution.py"
+          }
+        },
+        {
+          "id": "sec-x-verify-token",
+          "type": "code",
+          "title": "Check a signed token",
+          "prompt": {
+            "file": "practice/sec-x-verify-token/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sec-x-verify-token/starter.py"
+          },
+          "tests": {
+            "file": "practice/sec-x-verify-token/tests.py"
+          },
+          "solution": {
+            "file": "practice/sec-x-verify-token/solution.py"
+          }
+        },
+        {
+          "id": "sec-q-logout-cookie",
+          "type": "quiz",
+          "question": "Your logout endpoint only tells the browser to delete its session cookie. Someone copied that cookie earlier. What can they do now?",
+          "options": [
+            "Nothing, because the cookie is gone from the browser",
+            "Keep using the account until the session expires on the server",
+            "Nothing, because the cookie was sent over HTTPS",
+            "See the name on the account, but not open any of its private pages"
+          ],
+          "answer": 1,
+          "explanation": "The server still knows that session ID and accepts it from anyone. Deleting the browser's copy doesn't touch the thief's. HTTPS protects the cookie on its way, and does nothing about a copy taken from the machine. Delete the session on the server."
+        },
+        {
+          "id": "sec-q-cookie-flag",
+          "type": "quiz",
+          "question": "A script was injected into one of your pages. Which cookie setting stops it from reading the session cookie?",
+          "options": [
+            "`Secure`",
+            "`SameSite=Strict`",
+            "`Max-Age=0`",
+            "`HttpOnly`"
+          ],
+          "answer": 3,
+          "explanation": "`HttpOnly` hides the cookie from page scripts. `Secure` only limits it to HTTPS, and `SameSite` is about requests that start on other sites, while this script runs on yours. The script can still act as the user while the page is open, so fix the injection too."
+        }
+      ]
+    },
+    {
+      "id": "sec-access-control",
+      "title": "Access control: the number one web risk",
+      "duration": "45 min",
+      "videos": [
+        {
+          "youtube": "rloqMGcPMkI",
+          "title": "Insecure Direct Object Reference (IDOR) Explained (PwnFunction)"
+        }
+      ],
+      "body": {
+        "file": "lessons/sec-identity/sec-access-control.md"
+      },
+      "resources": [
+        {
+          "title": "OWASP: Authorization",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+        },
+        {
+          "title": "PortSwigger: Access control",
+          "url": "https://portswigger.net/web-security/access-control"
+        }
+      ],
+      "practice": [
+        {
+          "id": "sec-x-invoice-access",
+          "type": "code",
+          "title": "Fix the invoice leak",
+          "prompt": {
+            "file": "practice/sec-x-invoice-access/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sec-x-invoice-access/starter.py"
+          },
+          "tests": {
+            "file": "practice/sec-x-invoice-access/tests.py"
+          },
+          "solution": {
+            "file": "practice/sec-x-invoice-access/solution.py"
+          }
+        },
+        {
+          "id": "sec-x-can",
+          "type": "code",
+          "title": "One function that decides",
+          "prompt": {
+            "file": "practice/sec-x-can/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sec-x-can/starter.py"
+          },
+          "tests": {
+            "file": "practice/sec-x-can/tests.py"
+          },
+          "solution": {
+            "file": "practice/sec-x-can/solution.py"
+          }
+        },
+        {
+          "id": "sec-q-uuid",
+          "type": "quiz",
+          "question": "A pull request changes invoice IDs from 1, 2, 3 to random UUIDs and removes the ownership check, \"because nobody can guess them now\". Your review?",
+          "options": [
+            "Keep the check, since IDs leak through links, logs and emails",
+            "Approve, since a UUID has far too many possible values to guess",
+            "Approve, if the UUIDs come from the `secrets` module",
+            "Keep the check, since UUIDs can be guessed in minutes"
+          ],
+          "answer": 0,
+          "explanation": "A random ID is hard to guess, but it isn't secret. It appears in shared links, browser history, logs and other API answers, and then anyone who has it gets in. The last option reaches the right decision for a wrong reason: guessing isn't the weak spot."
+        },
+        {
+          "id": "sec-q-which-test",
+          "type": "quiz",
+          "question": "You add `GET /receipts/{id}`. Which test would catch a missing ownership check?",
+          "options": [
+            "Log in as Amina, ask for her own receipt, expect 200",
+            "Send no login at all, ask for a receipt, expect 401",
+            "Log in as Tunde, ask for Amina's receipt, expect 404",
+            "Log in as Amina, ask for ID 99999, expect 404"
+          ],
+          "answer": 2,
+          "explanation": "Only a request from the wrong user shows the bug. The owner's test passes with and without the check. The test without a login covers authentication, which is a different question, and the missing ID passes on broken code too."
+        }
+      ]
+    }
+  ],
+  "project": {
+    "id": "sec-project-auth",
+    "title": "A small auth module",
+    "brief": {
+      "file": "projects/sec-identity.md"
+    },
+    "checklist": [
+      "Passwords are stored with a slow, salted hash, never as text",
+      "Password rules follow NIST: length and a blocklist, no symbol rules",
+      "Login gives the same answer for a wrong name and a wrong password",
+      "Failed logins are limited per account, for a limited time",
+      "Sessions have an idle limit, an absolute limit and a server-side logout",
+      "Reading and deleting go through one permission function",
+      "Tests log in as the wrong user for both reading and deleting",
+      "Removing the owner check makes at least two tests fail",
+      "No password or token is printed or logged"
+    ],
+    "links": true
+  }
+}

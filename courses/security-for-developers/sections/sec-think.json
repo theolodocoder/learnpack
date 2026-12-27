@@ -1,0 +1,158 @@
+{
+  "id": "sec-think",
+  "title": "Think like an attacker",
+  "summary": "How attackers really get in, and how to find the weak points of a feature before you write it.",
+  "status": "ready",
+  "lessons": [
+    {
+      "id": "sec-breaches",
+      "title": "How systems really get broken into",
+      "duration": "30 min",
+      "videos": [],
+      "body": {
+        "file": "lessons/sec-think/sec-breaches.md"
+      },
+      "resources": [
+        {
+          "title": "Verizon: 2026 DBIR executive summary (PDF)",
+          "url": "https://www.verizon.com/business/resources/executivebriefs/2026-dbir-executive-summary.pdf"
+        },
+        {
+          "title": "OWASP Top 10:2025",
+          "url": "https://top10.owasp.org/2025/"
+        }
+      ],
+      "practice": [
+        {
+          "id": "sec-x-first-block",
+          "type": "code",
+          "title": "Find where the chain breaks",
+          "prompt": {
+            "file": "practice/sec-x-first-block/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sec-x-first-block/starter.py"
+          },
+          "tests": {
+            "file": "practice/sec-x-first-block/tests.py"
+          },
+          "solution": {
+            "file": "practice/sec-x-first-block/solution.py"
+          }
+        },
+        {
+          "id": "sec-q-widest-door",
+          "type": "quiz",
+          "question": "A firm runs phishing training every month. Its public VPN server gets updates twice a year. Going by the 2026 DBIR, what should it improve first?",
+          "options": [
+            "Run the phishing training every two weeks",
+            "Update the VPN server within days of a serious fix",
+            "Encrypt the files on the staff laptops",
+            "Make all staff change their passwords every month"
+          ],
+          "answer": 1,
+          "explanation": "Exploited flaws were the most common way in (31%), and a VPN server faces the whole internet. More training helps with the second door, which this firm already works on. Forced password changes are something NIST advises against."
+        },
+        {
+          "id": "sec-q-just-test",
+          "type": "quiz",
+          "question": "A friend asks you to \"just test\" the website of the company they work for. What do you need before you start?",
+          "options": [
+            "Your friend's message, saved in case anyone asks",
+            "A promise to look only and change nothing",
+            "A tool that is known to be safe for live sites",
+            "Written permission from the company, saying what you may test"
+          ],
+          "answer": 3,
+          "explanation": "Only the owner of a system can allow a test, and the scope and dates must be in writing. Your friend's message feels like permission, but the site isn't theirs. Looking without changing anything can still be illegal."
+        }
+      ]
+    },
+    {
+      "id": "sec-threat-model",
+      "title": "Threat model a feature in 15 minutes",
+      "duration": "35 min",
+      "videos": [
+        {
+          "youtube": "Yt0PhyEdZXU",
+          "title": "The Four Question Framework For Threat Modeling (Adam Shostack)"
+        }
+      ],
+      "body": {
+        "file": "lessons/sec-think/sec-threat-model.md"
+      },
+      "resources": [
+        {
+          "title": "OWASP: Threat Modeling",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html"
+        },
+        {
+          "title": "Threat Modeling Manifesto",
+          "url": "https://www.threatmodelingmanifesto.org/"
+        }
+      ],
+      "practice": [
+        {
+          "id": "sec-x-risky-flows",
+          "type": "code",
+          "title": "Find the risky arrows",
+          "prompt": {
+            "file": "practice/sec-x-risky-flows/prompt.md"
+          },
+          "starter": {
+            "file": "practice/sec-x-risky-flows/starter.py"
+          },
+          "tests": {
+            "file": "practice/sec-x-risky-flows/tests.py"
+          },
+          "solution": {
+            "file": "practice/sec-x-risky-flows/solution.py"
+          }
+        },
+        {
+          "id": "sec-q-import-url",
+          "type": "quiz",
+          "question": "The team wants an \"import from URL\" button. You have 15 minutes to think about its safety. Where do you start?",
+          "options": [
+            "Draw where the URL comes from and what the server can reach",
+            "Go through each STRIDE letter for the button",
+            "Choose a library that is known to fetch outside URLs safely",
+            "Plan a penetration test for the week after the button is built"
+          ],
+          "answer": 0,
+          "explanation": "The first question is what you're working on. The drawing shows that a stranger's text makes your server send a request inside your network, and the threats follow from that. STRIDE is a prompt for when you're stuck, and choosing a library comes after you know what it must stop."
+        },
+        {
+          "id": "sec-q-hidden-button",
+          "type": "quiz",
+          "question": "The page hides the \"Delete user\" button from anyone who isn't an admin. The endpoint behind it checks only that you're logged in. How do you rate this?",
+          "options": [
+            "Fine: people can't use a button they can't see",
+            "Fine: only staff know the address of the endpoint",
+            "Open: any logged-in user can send the delete request",
+            "Minor: rename the endpoint so that its address is hard to guess"
+          ],
+          "answer": 2,
+          "explanation": "Hiding a button changes the page, and the attacker doesn't need the page. The server must check the role on every request. A secret or renamed address only delays someone, since addresses show up in scripts, logs and browser tools."
+        }
+      ]
+    }
+  ],
+  "project": {
+    "id": "sec-project-threat-model",
+    "title": "One-page threat model",
+    "brief": {
+      "file": "projects/sec-think.md"
+    },
+    "checklist": [
+      "Diagram shows every part of one feature, with arrows for data",
+      "Trust boundaries are marked",
+      "Five threats, each saying who does what and what they gain",
+      "At least one threat comes from a logged-in user",
+      "Every threat has a decision: fix, remove, hand over or accept",
+      "Accepted risks have a name and a date",
+      "The first fix is built, with a test that fails without it"
+    ],
+    "links": true
+  }
+}
