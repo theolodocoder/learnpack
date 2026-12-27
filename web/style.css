@@ -527,10 +527,10 @@ button.side-section-head:hover { background: var(--sunken); }
 .brand-mark { display: flex; flex: none; margin-right: -4px; }
 .brand-mark img { width: 26px; height: 27px; display: block; }
 @media (max-width: 560px) { .brand-mark img { width: 22px; height: 23px; } }
-.brand.switchable { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
-.brand.switchable::after { content: ""; width: 7px; height: 7px; margin-top: -4px; border: solid var(--muted); border-width: 0 2px 2px 0;
-  transform: rotate(45deg); transition: transform .2s; flex-shrink: 0; }
-.brand.switchable[aria-expanded="true"]::after { transform: rotate(-135deg); margin-top: 3px; }
+.brand.switchable { position: relative; display: block; max-width: 100%; padding-right: 19px; cursor: pointer; }  /* block, so long names end in "…" */
+.brand.switchable::after { content: ""; position: absolute; right: 2px; top: 50%; width: 7px; height: 7px; margin-top: -7px; border: solid var(--muted); border-width: 0 2px 2px 0;
+  transform: rotate(45deg); transition: transform .2s; }
+.brand.switchable[aria-expanded="true"]::after { transform: rotate(-135deg); margin-top: -2px; }
 .brand.switchable:hover { color: var(--accent); }
 .course-menu { position: absolute; left: 0; top: calc(100% + 12px); z-index: 45; min-width: 300px; max-width: min(420px, calc(100vw - 32px));
   padding: 6px; display: grid; gap: 2px; animation: pop-in .16s ease; }
@@ -586,6 +586,7 @@ body.resizing .browser-panel { animation: none; }
   #focus-btn, #theme-btn { display: none !important; }      /* phones follow the system theme */
   .topbar { gap: 6px; padding: 0 12px; }
   .brand-wrap { flex: 1; }
+  .topbar .grow { display: none; }
   .timer-btn { padding: 6px 10px; }
   .lesson-steps { margin-top: -8px; }
   .lesson-steps .ls-line { width: 16px; }
