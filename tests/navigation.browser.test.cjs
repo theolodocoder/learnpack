@@ -171,6 +171,24 @@ test("Next completes the lesson and preserves navigation and manual completion",
 });
 
 for (const web of [false, true]) {
+  test(`Completion survives an immediate reload (${web ? "web" : "local"})`, async (t) => {
+    const { page, lesson, state, errors } = await navigationPage(t, { web });
+    await page.goto(lesson("first"));
+    await page.locator("#done-btn").waitFor();
+    // Start reloading in the same task as the click, before the debounce timer runs.
+    await Promise.all([
+      page.waitForEvent("load"),
+      page.evaluate(() => {
+        document.querySelector("#done-btn").click();
+        location.reload();
+      }),
+    ]);
+    await page.locator("#done-btn").waitFor();
+    assert.equal(await page.locator("#done-btn.is-done").count(), 1);
+    assert.deepEqual((await state()).done, ["first"]);
+    assert.deepEqual(errors, []);
+  });
+
   test(`Catalog reflects completion immediately (${web ? "web" : "local"})`, async (t) => {
     const { page, lesson, state, errors } = await navigationPage(t, { web, secondCourse: true });
     await page.goto(lesson("first"));

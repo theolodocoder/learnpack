@@ -134,7 +134,14 @@ window.LocalBackend = (() => {
     const cid = parts[1], rest = parts.slice(2), c = await course(cid);
     if (!rest.length) return c;
     if (rest[0] === "state") {
-      if (method === "PUT") { await put(`${cid}:state`, body); return { ok: true }; }
+      if (method === "PUT") {
+        await tx("readwrite", (store) => {
+          store.put(body, `${cid}:state`);
+          // Start committing before pagehide can tear down the document.
+          store.transaction.commit?.();
+        });
+        return { ok: true };
+      }
       return (await get(`${cid}:state`)) || emptyState();
     }
     if (rest[0] === "notes" && rest.length === 1) {
